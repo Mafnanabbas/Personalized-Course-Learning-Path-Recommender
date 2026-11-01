@@ -1,29 +1,462 @@
-<html lang="en"><head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Welcome | Personalized Course &amp; Learning Path Recommender</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --accent: #06b6d4;
+            --accent-light: #22d3ee;
+            --text-primary: #1e1b4b;
+            --text-secondary: #64748b;
+            --surface: rgba(255, 255, 255, 0.7);
+            --gradient-hero: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-primary);
+            background: #f0f2f8;
+            overflow-x: hidden;
+        }
+
+        /* ============ SCROLLBAR ============ */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.3); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.5); }
+
+        /* ============ NAVBAR ============ */
+        .navbar {
+            background: rgba(15, 10, 42, 0.95) !important;
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+            padding: 0.8rem 0;
+            z-index: 1030;
+        }
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.35rem;
+            letter-spacing: -0.5px;
+            background: var(--gradient-hero);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: opacity 0.3s;
+        }
+        .navbar-brand:hover { opacity: 0.85; }
+
+        .navbar .nav-link {
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.6) !important;
+            padding: 0.5rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.25s;
+        }
+        .navbar .nav-link:hover,
+        .navbar .nav-link.active {
+            color: rgba(255, 255, 255, 0.95) !important;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .btn-nav-cta {
+            border-color: rgba(255, 255, 255, 0.25) !important;
+            color: white !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+            padding: 0.45rem 1.2rem !important;
+            border-radius: 50px !important;
+            transition: all 0.3s !important;
+            letter-spacing: 0.2px;
+        }
+        .btn-nav-cta:hover {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border-color: rgba(255, 255, 255, 0.45) !important;
+            transform: translateY(-1px);
+        }
+
+        /* ============ HERO SECTION ============ */
         .hero-section {
-            background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+            position: relative;
+            background: var(--sidebar-bg, #0f0a2a);
             color: white;
-            padding: 100px 0;
+            padding: 0;
+            text-align: center;
+            overflow: hidden;
+            min-height: 520px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Animated gradient background */
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(135deg, #1e1055 0%, #0f0a2a 30%, #0a1628 60%, #0d2137 100%);
+            z-index: 0;
+        }
+
+        /* Floating orbs */
+        .hero-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            z-index: 1;
+        }
+        .hero-orb-1 {
+            width: 500px; height: 500px;
+            background: rgba(99, 102, 241, 0.35);
+            top: -150px; left: -100px;
+            animation: orbFloat1 12s ease-in-out infinite;
+        }
+        .hero-orb-2 {
+            width: 400px; height: 400px;
+            background: rgba(139, 92, 246, 0.25);
+            bottom: -120px; right: -80px;
+            animation: orbFloat2 15s ease-in-out infinite;
+        }
+        .hero-orb-3 {
+            width: 250px; height: 250px;
+            background: rgba(6, 182, 212, 0.2);
+            top: 30%; right: 15%;
+            animation: orbFloat3 10s ease-in-out infinite;
+        }
+
+        @keyframes orbFloat1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, 30px) scale(1.1); }
+        }
+        @keyframes orbFloat2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, -40px) scale(1.08); }
+        }
+        @keyframes orbFloat3 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-20px, 20px) scale(1.15); }
+        }
+
+        /* Grid overlay */
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(99, 102, 241, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 2;
+            mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            padding: 80px 0 90px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: var(--primary-light);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.3px;
+            animation: fadeInDown 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .hero-badge .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.7); }
+        }
+
+        .hero-title {
+            font-size: 3.2rem;
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            line-height: 1.1;
+            max-width: 780px;
+            margin: 0 auto;
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards;
+            opacity: 0;
+        }
+        .hero-title .gradient-text {
+            background: linear-gradient(135deg, #c7d2fe 0%, #a5b4fc 30%, var(--accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.55);
+            max-width: 600px;
+            margin: 1.5rem auto 0;
+            line-height: 1.75;
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.25s forwards;
+            opacity: 0;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--gradient-hero);
+            color: white !important;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 0.85rem 2rem;
+            border-radius: 60px;
+            text-decoration: none;
+            margin-top: 2.5rem;
+            box-shadow:
+                0 8px 30px rgba(99, 102, 241, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.4s forwards;
+            opacity: 0;
+        }
+        .hero-cta::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.35s;
+            border-radius: 60px;
+        }
+        .hero-cta:hover {
+            transform: translateY(-3px);
+            box-shadow:
+                0 12px 40px rgba(99, 102, 241, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+            color: white !important;
+        }
+        .hero-cta:hover::before { opacity: 1; }
+        .hero-cta:hover .cta-arrow {
+            transform: translateX(4px);
+        }
+        .cta-arrow {
+            transition: transform 0.3s;
+            font-size: 1.1rem;
+        }
+
+        /* Floating particles in hero */
+        .hero-particles {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            animation: particleFloat linear infinite;
+        }
+        @keyframes particleFloat {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* ============ FEATURES SECTION ============ */
+        .features-section {
+            background: #f0f2f8;
+            background-image:
+                radial-gradient(at 20% 50%, rgba(99, 102, 241, 0.05) 0, transparent 50%),
+                radial-gradient(at 80% 50%, rgba(6, 182, 212, 0.04) 0, transparent 50%);
+            padding: 5rem 0;
+        }
+
+        .features-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+        .features-header .label {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.08);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            margin-bottom: 1rem;
+        }
+        .features-header h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            color: var(--text-primary);
+        }
+        .features-header p {
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0.75rem auto 0;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            border-radius: 20px 20px 0 0;
+            opacity: 0;
+            transition: opacity 0.35s;
+        }
+        .feature-card:nth-child(1)::before,
+        .feature-card.fc-1::before { background: var(--gradient-hero); }
+        .feature-card:nth-child(2)::before,
+        .feature-card.fc-2::before { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+        .feature-card:nth-child(3)::before,
+        .feature-card.fc-3::before { background: linear-gradient(135deg, var(--accent), var(--accent-light)); }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(99, 102, 241, 0.08);
+        }
+        .feature-card:hover::before { opacity: 1; }
+
+        .feature-icon-wrap {
+            width: 72px; height: 72px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.35s;
+        }
+        .feature-card:hover .feature-icon-wrap {
+            transform: scale(1.1) rotate(-5deg);
+        }
+
+        .fc-1 .feature-icon-wrap { background: rgba(99, 102, 241, 0.1); }
+        .fc-2 .feature-icon-wrap { background: rgba(139, 92, 246, 0.1); }
+        .fc-3 .feature-icon-wrap { background: rgba(6, 182, 212, 0.1); }
+
+        .feature-card h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+        .feature-card p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* ============ FOOTER ============ */
+        footer {
+            background: rgba(15, 10, 42, 0.97);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(99, 102, 241, 0.12);
+            padding: 2rem 0;
             text-align: center;
         }
-        .feature-icon {
-            font-size: 3.5rem;
-            margin-bottom: 1rem;
+        footer p {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 0.82rem;
+            font-weight: 500;
+            margin-bottom: 0.35rem;
+        }
+        footer small {
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 0.75rem;
+        }
+
+        /* ============ ANIMATIONS ============ */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            opacity: 0;
+        }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 767.98px) {
+            .hero-title { font-size: 2rem; letter-spacing: -0.8px; }
+            .hero-subtitle { font-size: 0.95rem; }
+            .hero-content { padding: 50px 0 60px; }
+            .hero-section { min-height: 420px; }
+            .features-section { padding: 3rem 0; }
+            .feature-card { padding: 2rem 1.5rem; }
         }
     </style>
 </head>
 <body class="d-flex flex-column min-vh-100">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="#">PathFinder AI</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-compass me-1"></i>PathFinder AI
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
@@ -35,7 +468,7 @@
                         <a class="nav-link" href="/login/">Login</a>
                     </li>
                     <li class="nav-item">
-                        <a class="btn btn-outline-light ms-3 btn-sm" href="{% url 'create_account' %}">Create Account</a>
+                        <a class="btn btn-nav-cta btn-outline-light ms-3 btn-sm" href="{% url 'create_account' %}">Create Account</a>
                     </li>
                 </ul>
             </div>
@@ -43,49 +476,98 @@
     </nav>
 
     <!-- Hero Section -->
-    <header class="hero-section shadow">
-        <div class="container">
-            <h1 class="display-4 fw-bold">Personalized Course &amp; Learning Path Recommender</h1>
-            <p class="lead mt-3 mx-auto" style="max-width: 700px;">
+    <header class="hero-section">
+        <!-- Background layers -->
+        <div class="hero-bg"></div>
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+        <div class="hero-orb hero-orb-3"></div>
+        <div class="hero-grid"></div>
+        <div class="hero-particles" id="heroParticles"></div>
+
+        <!-- Content -->
+        <div class="container hero-content">
+            <div class="hero-badge">
+                <span class="dot"></span>
+                AI-Powered Learning Paths
+            </div>
+            <h1 class="hero-title">
+                Personalized Course &amp;<br>
+                <span class="gradient-text">Learning Path Recommender</span>
+            </h1>
+            <p class="hero-subtitle">
                 Overcome information overload. Discover custom course sequences tailored specifically to your background, skills, and target career goals.
             </p>
-            <a href="/create-account/" class="btn btn-light btn-lg mt-4 fw-bold text-primary shadow-sm rounded-pill px-4">Start Your Setup Assessment</a>
+            <a href="/create-account/" class="hero-cta">
+                Start Your Setup Assessment
+                <i class="bi bi-arrow-right cta-arrow"></i>
+            </a>
         </div>
     </header>
 
     <!-- Core Features Section -->
-    <section class="container my-5 py-5 flex-grow-1">
-        <div class="row text-center">
-            <div class="col-md-4 mb-4 px-4">
-                <div class="feature-icon">👤</div>
-                <h3 class="h4 fw-bold">Dynamic Profiles</h3>
-                <p class="text-muted">We capture your existing skills, areas of interest, and prior learning history to build a profile unique to you.</p>
+    <section class="features-section flex-grow-1">
+        <div class="container">
+            <div class="features-header">
+                <span class="label">How It Works</span>
+                <h2>Everything you need to accelerate your learning</h2>
+                <p>Three intelligent systems working together to build your perfect path.</p>
             </div>
-            <div class="col-md-4 mb-4 px-4">
-                <div class="feature-icon">🧠</div>
-                <h3 class="h4 fw-bold">Smart Recommendations</h3>
-                <p class="text-muted">Powered by AI and collaborative filtering, we suggest logical, step-by-step sequential learning paths.</p>
-            </div>
-            <div class="col-md-4 mb-4 px-4">
-                <div class="feature-icon">📊</div>
-                <h3 class="h4 fw-bold">Interactive Dashboard</h3>
-                <p class="text-muted">Track your progress, view difficulty indicators, and visualize your customized journey all in one place.</p>
+            <div class="row g-4">
+                <div class="col-md-4 animate-in delay-1">
+                    <div class="feature-card fc-1">
+                        <div class="feature-icon-wrap">👤</div>
+                        <h3>Dynamic Profiles</h3>
+                        <p>We capture your existing skills, areas of interest, and prior learning history to build a profile unique to you.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 animate-in delay-2">
+                    <div class="feature-card fc-2">
+                        <div class="feature-icon-wrap">🧠</div>
+                        <h3>Smart Recommendations</h3>
+                        <p>Powered by AI and collaborative filtering, we suggest logical, step-by-step sequential learning paths.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 animate-in delay-3">
+                    <div class="feature-card fc-3">
+                        <div class="feature-icon-wrap">📊</div>
+                        <h3>Interactive Dashboard</h3>
+                        <p>Track your progress, view difficulty indicators, and visualize your customized journey all in one place.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="bg-light text-center py-4 mt-auto border-top">
+    <footer class="mt-auto">
         <div class="container">
-            <p class="mb-1 text-muted fw-semibold">
+            <p class="mb-1">
                 © 2026 Artificial Intelligence Lab | University of Engineering and Technology, Lahore
             </p>
-            <small class="text-muted">Submitted To: Mr. Mehmood-ul-Haq | Developed by Naveera Aamir &amp; Muhammad Afnan Abbas</small>
+            <small>Submitted To: Mr. Mehmood-ul-Haq | Developed by Naveera Aamir &amp; Muhammad Afnan Abbas</small>
         </div>
     </footer>
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
+    <!-- Particle generator -->
+    <script>
+        (function() {
+            const container = document.getElementById('heroParticles');
+            if (!container) return;
+            for (let i = 0; i < 25; i++) {
+                const p = document.createElement('div');
+                p.classList.add('particle');
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = (6 + Math.random() * 10) + 's';
+                p.style.animationDelay = (Math.random() * 8) + 's';
+                p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+                container.appendChild(p);
+            }
+        })();
+    </script>
 
-</body></html>
+</body>
+</html>

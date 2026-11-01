@@ -4,54 +4,536 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Account | PathFinder AI</title>
-    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --accent: #06b6d4;
+            --accent-light: #22d3ee;
+            --success: #10b981;
+            --text-primary: #1e1b4b;
+            --text-secondary: #64748b;
+            --gradient-hero: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            background-color: #f8f9fa;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-primary);
+            background: #0f0a2a;
+            overflow-x: hidden;
         }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f0a2a; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.3); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.5); }
+
+        /* ============ NAVBAR ============ */
+        .navbar {
+            background: rgba(15, 10, 42, 0.8) !important;
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.12);
+            padding: 0.8rem 0;
+            z-index: 1030;
+        }
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.35rem;
+            letter-spacing: -0.5px;
+            background: var(--gradient-hero);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: opacity 0.3s;
+        }
+        .navbar-brand:hover { opacity: 0.85; }
+
+        .navbar .nav-link {
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.6) !important;
+            padding: 0.5rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.25s;
+        }
+        .navbar .nav-link:hover,
+        .navbar .nav-link.active {
+            color: rgba(255,255,255,0.95) !important;
+            background: rgba(255,255,255,0.06);
+        }
+        .btn-nav-cta {
+            border-color: rgba(255,255,255,0.25) !important;
+            color: white !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+            padding: 0.45rem 1.2rem !important;
+            border-radius: 50px !important;
+            transition: all 0.3s !important;
+        }
+        .btn-nav-cta:hover,
+        .btn-nav-cta.active {
+            background: rgba(255,255,255,0.1) !important;
+            border-color: rgba(255,255,255,0.45) !important;
+        }
+
+        /* ============ PAGE BACKGROUND ============ */
+        .signup-page {
+            position: relative;
+            min-height: calc(100vh - 60px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1rem;
+            overflow: hidden;
+        }
+        .signup-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #1e1055 0%, #0f0a2a 30%, #0a1628 60%, #0d2137 100%);
+            z-index: 0;
+        }
+        .signup-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            z-index: 1;
+        }
+        .signup-orb-1 {
+            width: 500px; height: 500px;
+            background: rgba(99, 102, 241, 0.22);
+            top: -150px; right: -100px;
+            animation: orbA 14s ease-in-out infinite;
+        }
+        .signup-orb-2 {
+            width: 400px; height: 400px;
+            background: rgba(139, 92, 246, 0.16);
+            bottom: -120px; left: -80px;
+            animation: orbB 16s ease-in-out infinite;
+        }
+        .signup-orb-3 {
+            width: 220px; height: 220px;
+            background: rgba(6, 182, 212, 0.14);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation: orbC 11s ease-in-out infinite;
+        }
+        @keyframes orbA {
+            0%, 100% { transform: translate(0,0) scale(1); }
+            50% { transform: translate(-30px, 25px) scale(1.08); }
+        }
+        @keyframes orbB {
+            0%, 100% { transform: translate(0,0) scale(1); }
+            50% { transform: translate(25px, -30px) scale(1.06); }
+        }
+        @keyframes orbC {
+            0%, 100% { transform: translate(-50%,-50%) scale(1); }
+            50% { transform: translate(-50%,-50%) scale(1.18); }
+        }
+
+        .signup-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(99, 102, 241, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 2;
+            mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+        }
+
+        .signup-particles {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            animation: particleRise linear infinite;
+        }
+        @keyframes particleRise {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* ============ FORM CARD ============ */
         .form-container {
-            background: white;
-            padding: 40px;
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(30px) saturate(150%);
+            -webkit-backdrop-filter: blur(30px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 2.8rem 2.5rem;
+            max-width: 680px;
+            width: 100%;
+            box-shadow:
+                0 25px 60px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+            animation: cardReveal 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            opacity: 0;
+        }
+        @keyframes cardReveal {
+            from { opacity: 0; transform: translateY(30px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Card header */
+        .form-header-icon {
+            width: 60px; height: 60px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(6, 182, 212, 0.15));
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.2rem;
+            font-size: 1.5rem;
+            color: var(--primary-light);
+        }
+        .form-container h2 {
+            color: white;
+            font-weight: 800;
+            font-size: 1.6rem;
+            letter-spacing: -0.5px;
+            text-align: center;
+            margin-bottom: 0.3rem;
+        }
+        .form-container .form-subtitle {
+            color: rgba(255, 255, 255, 0.38);
+            font-size: 0.88rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        /* Section dividers */
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1.3rem;
+            margin-top: 0.5rem;
+        }
+        .section-divider .section-icon {
+            width: 34px; height: 34px;
             border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
         }
-        .btn-primary {
-            background-color: #0d6efd;
-            border-color: #0d6efd;
+        .section-divider .section-icon.si-personal {
+            background: rgba(99, 102, 241, 0.12);
+            color: var(--primary-light);
         }
-        /* Password requirement checklist styles */
+        .section-divider .section-icon.si-learning {
+            background: rgba(6, 182, 212, 0.12);
+            color: var(--accent-light);
+        }
+        .section-divider h4 {
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+            margin: 0;
+        }
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.1), transparent);
+        }
+
+        /* Form labels */
+        .form-label {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            margin-bottom: 0.45rem;
+        }
+
+        /* Form controls */
+        .form-control,
+        .form-control:not(:focus) {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 0.88rem;
+            padding: 0.7rem 1rem;
+            transition: all 0.3s;
+        }
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.18);
+        }
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.07) !important;
+            border-color: rgba(99, 102, 241, 0.5) !important;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
+            color: white !important;
+        }
+        textarea.form-control { resize: vertical; min-height: 60px; }
+
+        .form-text {
+            color: rgba(255, 255, 255, 0.22);
+            font-size: 0.75rem;
+            margin-top: 0.4rem;
+        }
+
+        /* Input with icon */
+        .input-icon-wrap {
+            position: relative;
+        }
+        .input-icon-wrap .form-control {
+            padding-left: 2.6rem;
+        }
+        .input-icon-wrap .iw-icon {
+            position: absolute;
+            top: 50%; left: 13px;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.2);
+            font-size: 0.95rem;
+            pointer-events: none;
+            transition: color 0.3s;
+        }
+        .input-icon-wrap .form-control:focus ~ .iw-icon {
+            color: var(--primary-light);
+        }
+
+        /* Password toggle */
+        .pw-wrap {
+            position: relative;
+        }
+        .pw-wrap .form-control { padding-right: 2.6rem; }
+        .pw-toggle {
+            position: absolute;
+            top: 50%; right: 13px;
+            transform: translateY(-50%);
+            background: none; border: none; padding: 0;
+            color: rgba(255,255,255,0.2);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .pw-toggle:hover { color: rgba(255,255,255,0.55); }
+
+        /* Password requirements */
         .req-list {
             list-style: none;
             padding-left: 0;
-            font-size: 0.85rem;
-            color: #6c757d; /* Bootstrap text-muted */
-            margin-top: 5px;
+            margin-top: 0.6rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.25rem 1rem;
         }
         .req-list li {
-            margin-bottom: 3px;
+            font-size: 0.76rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: color 0.3s;
         }
-        .req-list li::before {
-            content: "○";
-            margin-right: 8px;
-            color: inherit;
+        .req-list li .req-dot {
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.55rem;
+            flex-shrink: 0;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .req-list li.valid {
-            color: #198754; /* Bootstrap text-success */
+            color: var(--success);
         }
-        .req-list li.valid::before {
-            content: "✓";
-            font-weight: bold;
+        .req-list li.valid .req-dot {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        /* Checkboxes */
+        .form-check {
+            padding-left: 1.8rem;
+            margin-bottom: 0.55rem;
+        }
+        .form-check-input {
+            width: 1.1em; height: 1.1em;
+            background-color: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            border-radius: 5px;
+            margin-top: 0.15em;
+            transition: all 0.25s;
+            cursor: pointer;
+        }
+        .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        .form-check-input:focus {
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+        .form-check-label {
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.25s;
+        }
+        .form-check-input:checked + .form-check-label {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Interest grid */
+        .interest-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.15rem 1.5rem;
+        }
+
+        /* Submit button */
+        .btn-submit {
+            width: 100%;
+            background: var(--gradient-hero);
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 0.85rem;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.35s;
+            border-radius: 12px;
+        }
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+            color: white;
+        }
+        .btn-submit:hover:not(:disabled)::before { opacity: 1; }
+        .btn-submit:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .btn-submit:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        .btn-submit .bi {
+            transition: transform 0.3s;
+        }
+        .btn-submit:hover:not(:disabled) .bi {
+            transform: translateX(4px);
+        }
+
+        /* Step indicator */
+        .step-row {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        .step-pip {
+            width: 36px; height: 4px;
+            border-radius: 100px;
+            background: rgba(255, 255, 255, 0.08);
+            transition: all 0.4s;
+        }
+        .step-pip.active {
+            background: var(--gradient-hero);
+            width: 52px;
+        }
+
+        /* Alerts */
+        .alert {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            font-size: 0.85rem;
+            backdrop-filter: blur(10px);
+        }
+        .alert .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+            opacity: 0.4;
+        }
+        .alert-success { border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.1); }
+        .alert-danger, .alert-error { border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.1); }
+        .alert-warning { border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.1); }
+        .alert-info { border-color: rgba(99,102,241,0.3); background: rgba(99,102,241,0.1); }
+
+        /* ============ FOOTER ============ */
+        footer {
+            position: relative;
+            z-index: 10;
+            background: rgba(15, 10, 42, 0.6);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(99, 102, 241, 0.08);
+            padding: 1.5rem 0;
+            text-align: center;
+        }
+        footer p {
+            color: rgba(255,255,255,0.35);
+            font-size: 0.78rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        footer small {
+            color: rgba(255,255,255,0.2);
+            font-size: 0.72rem;
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 575.98px) {
+            .form-container {
+                padding: 2rem 1.4rem;
+                border-radius: 20px;
+            }
+            .form-container h2 { font-size: 1.35rem; }
+            .req-list { grid-template-columns: 1fr; }
+            .interest-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body class="d-flex flex-column min-vh-100">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="{% url 'welcome' %}">PathFinder AI</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <a class="navbar-brand fw-bold" href="{% url 'welcome' %}">
+                <i class="bi bi-compass me-1"></i>PathFinder AI
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
@@ -63,7 +545,7 @@
                         <a class="nav-link" href="#">Login</a>
                     </li>
                     <li class="nav-item">
-                        <a class="btn btn-outline-light ms-3 btn-sm active" href="#">Create Account</a>
+                        <a class="btn btn-nav-cta btn-outline-light ms-3 btn-sm active" href="#">Create Account</a>
                     </li>
                 </ul>
             </div>
@@ -71,55 +553,105 @@
     </nav>
 
     <!-- Create Account Section -->
-    <section class="container my-5 flex-grow-1 d-flex justify-content-center align-items-center">
-        <div class="col-md-8 form-container">
-            <h2 class="text-center mb-4 fw-bold">Setup Assessment</h2>
-            <p class="text-center text-muted mb-4">Let's build your dynamic learning profile.</p>
+    <section class="signup-page flex-grow-1">
+        <!-- Background layers -->
+        <div class="signup-bg"></div>
+        <div class="signup-orb signup-orb-1"></div>
+        <div class="signup-orb signup-orb-2"></div>
+        <div class="signup-orb signup-orb-3"></div>
+        <div class="signup-grid"></div>
+        <div class="signup-particles" id="signupParticles"></div>
+
+        <!-- Form Card -->
+        <div class="form-container">
+
+            <div class="form-header-icon">
+                <i class="bi bi-rocket-takeoff"></i>
+            </div>
+            <h2>Setup Assessment</h2>
+            <p class="form-subtitle">Let's build your dynamic learning profile.</p>
+
+            <!-- Step pips -->
+            <div class="step-row">
+                <div class="step-pip active"></div>
+                <div class="step-pip"></div>
+                <div class="step-pip"></div>
+            </div>
 
             <form action="#" method="POST" id="createAccountForm">
                 <!-- CSRF Token (Required by Django) -->
                 {% csrf_token %}
 
-                <!-- Personal Information -->
-                <h4 class="mb-3 border-bottom pb-2">Personal Information</h4>
-                <div class="row mb-3">
-                    <div class="col">
+                <!-- ─── Personal Information ─── -->
+                <div class="section-divider">
+                    <div class="section-icon si-personal"><i class="bi bi-person"></i></div>
+                    <h4>Personal Information</h4>
+                </div>
+
+                <div class="row mb-3 g-3">
+                    <div class="col-sm-6">
                         <label for="firstName" class="form-label">First Name</label>
-                        <!-- Added name="first_name" -->
-                        <input type="text" class="form-control" id="firstName" name="first_name" placeholder="First name" required>
+                        <div class="input-icon-wrap">
+                            <input type="text" class="form-control" id="firstName" name="first_name" placeholder="First name" required>
+                            <i class="bi bi-person-badge iw-icon"></i>
+                        </div>
                     </div>
-                    <div class="col">
+                    <div class="col-sm-6">
                         <label for="lastName" class="form-label">Last Name</label>
-                        <!-- Added name="last_name" -->
-                        <input type="text" class="form-control" id="lastName" name="last_name" placeholder="Last Name" required>
+                        <div class="input-icon-wrap">
+                            <input type="text" class="form-control" id="lastName" name="last_name" placeholder="Last Name" required>
+                            <i class="bi bi-person-badge iw-icon"></i>
+                        </div>
                     </div>
                 </div>
-                
+
                 <div class="mb-3">
                     <label for="email" class="form-label">Email address</label>
-                    <!-- Added name="email" -->
-                    <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" required>
+                    <div class="input-icon-wrap">
+                        <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" required>
+                        <i class="bi bi-envelope iw-icon"></i>
+                    </div>
                 </div>
 
                 <!-- Password Field with Validation -->
                 <div class="mb-4">
                     <label for="password" class="form-label">Password</label>
-                    <input type="password" class="form-control" id="password" name="password" placeholder="Create a password" required>
+                    <div class="input-icon-wrap pw-wrap">
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Create a password" required>
+                        <i class="bi bi-key iw-icon"></i>
+                        <button type="button" class="pw-toggle" onclick="togglePassword()" aria-label="Toggle password visibility">
+                            <i class="bi bi-eye" id="toggleIcon"></i>
+                        </button>
+                    </div>
                     <ul class="req-list" id="passwordRequirements">
-                        <li id="reqLength">At least 5 characters long</li>
-                        <li id="reqCapital">At least 1 capital letter</li>
-                        <li id="reqNumber">At least 1 number</li>
-                        <li id="reqSpecial">At least 1 special character (@, $, !, %, *, ?, &)</li>
+                        <li id="reqLength">
+                            <span class="req-dot"><i class="bi bi-check2"></i></span>
+                            5+ characters
+                        </li>
+                        <li id="reqCapital">
+                            <span class="req-dot"><i class="bi bi-check2"></i></span>
+                            1 capital letter
+                        </li>
+                        <li id="reqNumber">
+                            <span class="req-dot"><i class="bi bi-check2"></i></span>
+                            1 number
+                        </li>
+                        <li id="reqSpecial">
+                            <span class="req-dot"><i class="bi bi-check2"></i></span>
+                            1 special char
+                        </li>
                     </ul>
                 </div>
 
-                <!-- Learning Profile -->
-                <h4 class="mb-3 border-bottom pb-2">Learning Profile</h4>
-                
+                <!-- ─── Learning Profile ─── -->
+                <div class="section-divider">
+                    <div class="section-icon si-learning"><i class="bi bi-mortarboard"></i></div>
+                    <h4>Learning Profile</h4>
+                </div>
+
                 <!-- Career Goals -->
                 <div class="mb-3">
                     <label for="careerGoals" class="form-label">Target Career Goals</label>
-                    <!-- Added name="career_goals" -->
                     <textarea class="form-control" id="careerGoals" name="career_goals" rows="2" placeholder="e.g., Data Scientist, Full-Stack Developer, AI Engineer..." required></textarea>
                     <div class="form-text">What roles are you aiming for?</div>
                 </div>
@@ -127,43 +659,40 @@
                 <!-- Existing Skills -->
                 <div class="mb-3">
                     <label for="existingSkills" class="form-label">Existing Skills</label>
-                    <!-- Added name="existing_skills" -->
-                    <input type="text" class="form-control" id="existingSkills" name="existing_skills" placeholder="e.g., Python, HTML, basic SQL">
+                    <div class="input-icon-wrap">
+                        <input type="text" class="form-control" id="existingSkills" name="existing_skills" placeholder="e.g., Python, HTML, basic SQL">
+                        <i class="bi bi-tools iw-icon"></i>
+                    </div>
                     <div class="form-text">Separate skills with commas.</div>
                 </div>
 
                 <!-- Areas of Interest -->
                 <div class="mb-3">
                     <label class="form-label">Areas of Interest</label>
-                    <div class="row">
-                        <!-- Note: For checkboxes sending multiple values, name usually ends in [] or uses the same name -->
-                        <div class="col-md-6">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="interestMachineLearning" name="interests" value="Machine Learning">
-                                <label class="form-check-label" for="interestMachineLearning">Machine Learning</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="interestWebDev" name="interests" value="Web Development">
-                                <label class="form-check-label" for="interestWebDev">Web Development</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="interestDataScience" name="interests" value="Data Science">
-                                <label class="form-check-label" for="interestDataScience">Data Science</label>
-                            </div>
+                    <div class="interest-grid">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="interestMachineLearning" name="interests" value="Machine Learning">
+                            <label class="form-check-label" for="interestMachineLearning">Machine Learning</label>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="interestCloud" name="interests" value="Cloud Computing">
-                                <label class="form-check-label" for="interestCloud">Cloud Computing</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="interestCybersecurity" name="interests" value="Cybersecurity">
-                                <label class="form-check-label" for="interestCybersecurity">Cybersecurity</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="interestUIUX" name="interests" value="UI/UX Design">
-                                <label class="form-check-label" for="interestUIUX">UI/UX Design</label>
-                            </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="interestWebDev" name="interests" value="Web Development">
+                            <label class="form-check-label" for="interestWebDev">Web Development</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="interestDataScience" name="interests" value="Data Science">
+                            <label class="form-check-label" for="interestDataScience">Data Science</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="interestCloud" name="interests" value="Cloud Computing">
+                            <label class="form-check-label" for="interestCloud">Cloud Computing</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="interestCybersecurity" name="interests" value="Cybersecurity">
+                            <label class="form-check-label" for="interestCybersecurity">Cybersecurity</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="interestUIUX" name="interests" value="UI/UX Design">
+                            <label class="form-check-label" for="interestUIUX">UI/UX Design</label>
                         </div>
                     </div>
                 </div>
@@ -171,38 +700,66 @@
                 <!-- Past Learning History -->
                 <div class="mb-4">
                     <label for="pastCourses" class="form-label">Past Course Completion History</label>
-                    <!-- Added name="past_courses" -->
                     <textarea class="form-control" id="pastCourses" name="past_courses" rows="2" placeholder="List any relevant courses you have already completed."></textarea>
                 </div>
 
                 <!-- Submit Button -->
                 <div class="d-grid gap-2">
-                    <!-- Added id to button so we can disable it until password is valid -->
-                    <button type="submit" class="btn btn-primary btn-lg fw-bold shadow-sm" id="submitBtn" disabled>Create Profile & Get Recommendations</button>
+                    <button type="submit" class="btn btn-submit" id="submitBtn" disabled>
+                        Create Profile &amp; Get Recommendations <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
                 </div>
             </form>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="bg-light text-center py-4 mt-auto border-top">
+    <footer class="mt-auto">
         <div class="container">
-            <p class="mb-1 text-muted fw-semibold">
+            <p class="mb-1">
                 &copy; 2026 Artificial Intelligence Lab | University of Engineering and Technology, Lahore
             </p>
-            <small class="text-muted">Submitted To: Mr. Mehmood-ul-Haq | Developed by Naveera Aamir & Muhammad Afnan Abbas</small>
+            <small>Submitted To: Mr. Mehmood-ul-Haq | Developed by Naveera Aamir &amp; Muhammad Afnan Abbas</small>
         </div>
     </footer>
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Custom JavaScript for Password Validation -->
+
     <script>
+        // ── Particles ──
+        (function () {
+            const c = document.getElementById('signupParticles');
+            if (!c) return;
+            for (let i = 0; i < 20; i++) {
+                const p = document.createElement('div');
+                p.classList.add('particle');
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = (7 + Math.random() * 12) + 's';
+                p.style.animationDelay = (Math.random() * 8) + 's';
+                p.style.width = p.style.height = (2 + Math.random() * 2.5) + 'px';
+                c.appendChild(p);
+            }
+        })();
+
+        // ── Password visibility toggle ──
+        function togglePassword() {
+            const pw = document.getElementById('password');
+            const icon = document.getElementById('toggleIcon');
+            if (pw.type === 'password') {
+                pw.type = 'text';
+                icon.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                pw.type = 'password';
+                icon.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        }
+
+        // ── Password Validation (original logic preserved) ──
         document.addEventListener('DOMContentLoaded', function() {
             const passwordInput = document.getElementById('password');
             const submitBtn = document.getElementById('submitBtn');
-            
+
             const reqLength = document.getElementById('reqLength');
             const reqCapital = document.getElementById('reqCapital');
             const reqNumber = document.getElementById('reqNumber');
@@ -210,7 +767,7 @@
 
             passwordInput.addEventListener('input', function() {
                 const val = passwordInput.value;
-                
+
                 // Check Length (>= 5)
                 const isValidLength = val.length >= 5;
                 if(isValidLength) reqLength.classList.add('valid');
@@ -226,7 +783,7 @@
                 if(isValidNumber) reqNumber.classList.add('valid');
                 else reqNumber.classList.remove('valid');
 
-                // Check Special Character (you can expand this regex if needed)
+                // Check Special Character
                 const isValidSpecial = /[@$!%*?&]/.test(val);
                 if(isValidSpecial) reqSpecial.classList.add('valid');
                 else reqSpecial.classList.remove('valid');
