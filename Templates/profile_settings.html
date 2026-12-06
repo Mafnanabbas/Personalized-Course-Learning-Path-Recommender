@@ -1,0 +1,227 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Profile & AI Assessment{% endblock %}
+
+{% block extra_css %}
+<style>
+    .level-card {
+        border: 2px solid rgba(99, 102, 241, 0.15);
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        cursor: pointer;
+        transition: all 0.25s;
+        background: rgba(255, 255, 255, 0.65);
+    }
+    .level-card:hover {
+        border-color: var(--primary-light);
+        background: white;
+    }
+    .level-card.selected {
+        border-color: var(--primary);
+        background: rgba(99, 102, 241, 0.08);
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.12);
+    }
+    .score-box {
+        background: rgba(248, 250, 252, 0.9);
+        border: 1px solid rgba(99, 102, 241, 0.15);
+        border-radius: 12px;
+        padding: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex justify-content-between flex-wrap align-items-center pt-2 pb-3 mb-4 border-bottom page-header animate-in delay-1">
+    <div>
+        <h1 class="h2 fw-bold mb-1">Academic Profile &amp; Score Assessment</h1>
+        <p class="text-muted small mb-0">Select your education level and enter your subject marks so the AI can recommend your best stream, degree, or electives.</p>
+    </div>
+</div>
+
+<div class="row g-4 animate-in delay-2">
+    <!-- Left Column: Assessment Form -->
+    <div class="col-lg-8">
+        <div class="glass-card p-4">
+            <form action="{% url 'profile_settings' %}" method="POST">
+                {% csrf_token %}
+
+                <!-- Step 1: Select Education Level -->
+                <h5 class="fw-bold mb-3"><i class="bi bi-mortarboard-fill text-primary me-2"></i>1. Current Education Level</h5>
+                <input type="hidden" name="education_level" id="educationLevelInput" value="{{ profile.education_level|default:'FSc' }}">
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="level-card {% if profile.education_level == 'Matric' %}selected{% endif %}" onclick="selectEducationLevel('Matric', this)">
+                            <div class="fw-bold text-dark"><i class="bi bi-journal-text text-primary me-1"></i> Matric (9th/10th)</div>
+                            <div class="text-muted small mt-1">Opt FSc Pre-Eng, Pre-Med, or ICS</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="level-card {% if profile.education_level == 'FSc' or not profile.education_level %}selected{% endif %}" onclick="selectEducationLevel('FSc', this)">
+                            <div class="fw-bold text-dark"><i class="bi bi-building text-primary me-1"></i> FSc / Inter</div>
+                            <div class="text-muted small mt-1">Opt BS CS, Engineering, Medical, BBA</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="level-card {% if profile.education_level == 'University' %}selected{% endif %}" onclick="selectEducationLevel('University', this)">
+                            <div class="fw-bold text-dark"><i class="bi bi-cpu text-primary me-1"></i> University</div>
+                            <div class="text-muted small mt-1">Opt Electives based on semester GPA</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Subject Scores (Dynamic per Education Level) -->
+                <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart-line-fill text-primary me-2"></i>2. Subject Marks / Scores (Out of 100)</h5>
+
+                <!-- Matric Subjects -->
+                <div id="scores-Matric" class="score-box mb-4" style="display: none;">
+                    <p class="small text-muted mb-3">Enter your 9th/10th percentage or marks out of 100:</p>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Mathematics</label>
+                            <input type="number" min="0" max="100" class="form-control" name="score_math" value="{{ profile.subject_scores.Mathematics|default:85 }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Physics</label>
+                            <input type="number" min="0" max="100" class="form-control" name="score_physics" value="{{ profile.subject_scores.Physics|default:80 }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Chemistry</label>
+                            <input type="number" min="0" max="100" class="form-control" name="score_chemistry" value="{{ profile.subject_scores.Chemistry|default:76 }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Computer Science (leave 0 if Bio)</label>
+                            <input type="number" min="0" max="100" class="form-control" name="score_computer" value="{{ profile.subject_scores.Computer|default:90 }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Biology (leave 0 if Computer)</label>
+                            <input type="number" min="0" max="100" class="form-control" name="score_biology" value="{{ profile.subject_scores.Biology|default:0 }}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FSc / Intermediate Subjects -->
+                <div id="scores-FSc" class="score-box mb-4">
+                    <p class="small text-muted mb-3">Enter your FSc / ICS Part-1 or Part-2 subject percentages:</p>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Mathematics</label>
+                            <input type="number" min="0" max="100" class="form-control" name="fsc_math" value="{{ profile.subject_scores.Mathematics|default:84 }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Physics</label>
+                            <input type="number" min="0" max="100" class="form-control" name="fsc_physics" value="{{ profile.subject_scores.Physics|default:79 }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Computer / Chemistry / Bio</label>
+                            <input type="number" min="0" max="100" class="form-control" name="fsc_elective" value="{{ profile.subject_scores.Elective|default:88 }}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- University Previous Subjects -->
+                <div id="scores-University" class="score-box mb-4" style="display: none;">
+                    <p class="small text-muted mb-3">Enter your scores (0–100) in foundational university courses:</p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Programming Fundamentals / OOP</label>
+                            <input type="number" min="0" max="100" class="form-control" name="uni_programming" value="{{ profile.subject_scores.Programming|default:86 }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Data Structures &amp; Algorithms</label>
+                            <input type="number" min="0" max="100" class="form-control" name="uni_dsa" value="{{ profile.subject_scores.DSA|default:81 }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Calculus / Linear Algebra</label>
+                            <input type="number" min="0" max="100" class="form-control" name="uni_math" value="{{ profile.subject_scores.Math|default:72 }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Database Systems (SQL)</label>
+                            <input type="number" min="0" max="100" class="form-control" name="uni_db" value="{{ profile.subject_scores.Database|default:84 }}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Interests & Target Goals -->
+                <h5 class="fw-bold mb-3"><i class="bi bi-stars text-primary me-2"></i>3. Areas of Interest &amp; Personal Info</h5>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Your Interests (Comma-Separated)</label>
+                    <input type="text" class="form-control" name="interests"
+                           value="{{ profile.interests|default:'Coding, Artificial Intelligence, Problem Solving' }}"
+                           placeholder="e.g., Coding, Medicine, Mechanics, Data Science, Web Development">
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">First Name</label>
+                        <input type="text" class="form-control" name="first_name" value="{{ user.first_name|default:'' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Last Name</label>
+                        <input type="text" class="form-control" name="last_name" value="{{ user.last_name|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary rounded-3 px-4">Cancel</a>
+                    <button type="submit" class="btn btn-gradient px-4">
+                        <i class="bi bi-cpu me-1"></i> Analyze Marks &amp; Generate Path
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Column: Student Card -->
+    <div class="col-lg-4">
+        <div class="glass-card p-4 text-center mb-4">
+            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center text-white fw-bold fs-3"
+                 style="width: 72px; height: 72px; border-radius: 50%; background: var(--gradient-hero);">
+                {{ user.first_name|default:"S"|slice:":1"|upper }}
+            </div>
+            <h5 class="fw-bold mb-1">{{ user.first_name|default:"Student" }} {{ user.last_name|default:"" }}</h5>
+            <p class="text-muted small mb-3">{{ user.email|default:user.username }}</p>
+            <span class="badge rounded-pill px-3 py-2" style="background: rgba(99, 102, 241, 0.1); color: var(--primary);">
+                Track: <strong id="badgeTrackLabel">{{ profile.education_level|default:"FSc" }}</strong>
+            </span>
+        </div>
+
+        <div class="glass-card p-4">
+            <h6 class="fw-bold mb-2"><i class="bi bi-lightbulb-fill text-warning me-2"></i>How PathFinder Analyzes You</h6>
+            <p class="text-secondary small mb-0" style="line-height: 1.6;">
+                Our Scikit-Learn engine normalizes your subject marks (0–100) and compares them with your interests using <strong>Cosine Similarity</strong> to recommend the exact stream, university degree, or next-semester electives where you will excel.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectEducationLevel(level, cardEl) {
+        // Update hidden input & badge
+        document.getElementById('educationLevelInput').value = level;
+        document.getElementById('badgeTrackLabel').textContent = level;
+
+        // Highlight selected card
+        document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
+        if (cardEl) cardEl.classList.add('selected');
+
+        // Toggle subject score boxes
+        ['Matric', 'FSc', 'University'].forEach(lvl => {
+            const box = document.getElementById('scores-' + lvl);
+            if (box) box.style.display = (lvl === level) ? 'block' : 'none';
+        });
+    }
+
+    // Initialize correct box on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        const currentLevel = document.getElementById('educationLevelInput').value || 'FSc';
+        ['Matric', 'FSc', 'University'].forEach(lvl => {
+            const box = document.getElementById('scores-' + lvl);
+            if (box) box.style.display = (lvl === currentLevel) ? 'block' : 'none';
+        });
+    });
+</script>
+{% endblock %}

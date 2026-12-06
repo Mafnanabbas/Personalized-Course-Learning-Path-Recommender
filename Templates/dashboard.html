@@ -1,800 +1,348 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | PathFinder AI</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #6366f1;
-            --primary-light: #818cf8;
-            --primary-dark: #4f46e5;
-            --accent: #06b6d4;
-            --accent-light: #22d3ee;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --surface: rgba(255, 255, 255, 0.7);
-            --surface-hover: rgba(255, 255, 255, 0.9);
-            --text-primary: #1e1b4b;
-            --text-secondary: #64748b;
-            --sidebar-bg: #0f0a2a;
-            --sidebar-active: rgba(99, 102, 241, 0.2);
-            --gradient-main: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --gradient-hero: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
-            --gradient-success: linear-gradient(135deg, #10b981 0%, #34d399 100%);
-            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-            --gradient-info: linear-gradient(135deg, #06b6d4 0%, #22d3ee 100%);
-        }
+{% extends 'base_dashboard.html' %}
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+{% block title %}Dashboard Overview{% endblock %}
 
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: #f0f2f8;
-            background-image:
-                radial-gradient(at 20% 0%, rgba(99, 102, 241, 0.08) 0, transparent 50%),
-                radial-gradient(at 80% 100%, rgba(6, 182, 212, 0.06) 0, transparent 50%);
-            color: var(--text-primary);
-            overflow-x: hidden;
-        }
+{% block extra_css %}
+<style>
+    .btn-refresh {
+        background: var(--gradient-hero);
+        border: none;
+        color: white;
+        font-weight: 600;
+        font-size: 0.82rem;
+        padding: 0.58rem 1.35rem;
+        border-radius: 50px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+    .btn-refresh:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(99, 102, 241, 0.45);
+        color: white;
+    }
+    .btn-refresh.spinning .bi-arrow-clockwise {
+        display: inline-block;
+        animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
 
-        /* ============ SCROLLBAR ============ */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.3); border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.5); }
+    .card-stats {
+        background: var(--surface);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-radius: 16px;
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(15, 10, 42, 0.03);
+    }
+    .card-stats:hover {
+        transform: translateY(-5px);
+        background: var(--surface-hover);
+        box-shadow: 0 18px 36px rgba(15, 10, 42, 0.08);
+    }
+    .card-stats .stat-value {
+        font-size: 1.85rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+        line-height: 1.1;
+    }
+    .card-stats .stat-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+    .card-stats .stat-trend {
+        font-size: 0.7rem;
+        font-weight: 600;
+        margin-top: 0.35rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+    }
+    .card-stats .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+    }
+    .stat-primary .stat-value { color: var(--primary); }
+    .stat-primary .stat-icon { background: rgba(99, 102, 241, 0.12); color: var(--primary); }
+    .stat-success .stat-value { color: var(--success); }
+    .stat-success .stat-icon { background: rgba(16, 185, 129, 0.12); color: var(--success); }
+    .stat-warning .stat-value { color: var(--warning); }
+    .stat-warning .stat-icon { background: rgba(245, 158, 11, 0.12); color: var(--warning); }
+    .stat-info .stat-value { color: var(--accent); }
+    .stat-info .stat-icon { background: rgba(6, 182, 212, 0.12); color: var(--accent); }
 
-        /* ============ NAVBAR ============ */
-        .navbar {
-            background: rgba(15, 10, 42, 0.95) !important;
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border-bottom: 1px solid rgba(99, 102, 241, 0.15);
-            padding: 0.75rem 0;
-            z-index: 1030;
-        }
+    .course-card {
+        background: var(--surface);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-left: 4px solid var(--primary);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(15, 10, 42, 0.03);
+    }
+    .badge-in-progress {
+        background: linear-gradient(135deg, var(--primary), var(--primary-light)) !important;
+        font-weight: 600;
+        font-size: 0.7rem;
+        padding: 0.38em 0.9em;
+        border-radius: 50px;
+    }
+    .badge-match {
+        background: rgba(16, 185, 129, 0.12);
+        color: #059669;
+        font-weight: 700;
+        font-size: 0.7rem;
+        padding: 0.38em 0.85em;
+        border-radius: 50px;
+    }
+    .profile-card {
+        background: var(--surface);
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+    .profile-card .card-header-gradient {
+        background: var(--gradient-hero);
+        padding: 1.2rem 1.5rem;
+    }
+    .profile-card .card-header-gradient h5 {
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        margin: 0;
+    }
+    .badge-strength {
+        background: rgba(99, 102, 241, 0.08);
+        color: var(--primary-dark);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        font-weight: 600;
+        font-size: 0.75rem;
+        padding: 0.42em 0.9em;
+        border-radius: 50px;
+    }
+    .badge-gap {
+        background: rgba(239, 68, 68, 0.06);
+        color: var(--danger);
+        border: 1px solid rgba(239, 68, 68, 0.18);
+        font-weight: 600;
+        font-size: 0.75rem;
+        padding: 0.42em 0.9em;
+        border-radius: 50px;
+    }
+    .insight-box {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.07), rgba(6, 182, 212, 0.07));
+        border: 1px solid rgba(99, 102, 241, 0.15);
+        border-radius: 12px;
+        padding: 1rem 1.15rem;
+        font-size: 0.81rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+    .subsection-label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+    }
+</style>
+{% endblock %}
 
-        .navbar-brand {
-            font-weight: 800;
-            font-size: 1.35rem;
-            letter-spacing: -0.5px;
-            background: var(--gradient-hero);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            transition: opacity 0.3s;
-        }
-        .navbar-brand:hover { opacity: 0.85; }
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-2 pb-3 mb-4 border-bottom page-header animate-in delay-1">
+    <div>
+        <h1 class="h2 fw-bold mb-1">Learning Overview</h1>
+        <p class="text-muted small mb-0">Welcome back, {{ user.first_name|default:"Student" }}. Track your milestone progress and personalized AI course sequence.</p>
+    </div>
+    <div class="btn-toolbar mt-2 mt-md-0 gap-2">
+        <a href="{% url 'profile_settings' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
+            <i class="bi bi-pencil-square me-1"></i> Edit Goals
+        </a>
+        <button type="button" class="btn btn-refresh" id="refreshRecBtn">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refresh Recommendations
+        </button>
+    </div>
+</div>
 
-        .navbar .btn-outline-light {
-            border-color: rgba(255, 255, 255, 0.2);
-            font-size: 0.8rem;
-            font-weight: 500;
-            padding: 0.4rem 1.1rem;
-            border-radius: 50px;
-            transition: all 0.3s;
-        }
-        .navbar .btn-outline-light:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.4);
-            transform: translateY(-1px);
-        }
-
-        /* ============ SIDEBAR ============ */
-        .sidebar {
-            min-height: calc(100vh - 60px);
-            background: var(--sidebar-bg);
-            background-image:
-                radial-gradient(at 50% 0%, rgba(99, 102, 241, 0.12) 0, transparent 60%),
-                radial-gradient(at 50% 100%, rgba(6, 182, 212, 0.08) 0, transparent 60%);
-            color: white;
-            border-right: 1px solid rgba(99, 102, 241, 0.1);
-            padding-top: 2rem !important;
-        }
-
-        .sidebar-link {
-            color: rgba(255, 255, 255, 0.55);
-            text-decoration: none;
-            padding: 11px 16px;
-            display: flex;
-            align-items: center;
-            border-radius: 10px;
-            margin-bottom: 4px;
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            font-size: 0.88rem;
-            font-weight: 500;
-            position: relative;
-            overflow: hidden;
-        }
-        .sidebar-link i {
-            font-size: 1.1rem;
-            width: 22px;
-            text-align: center;
-            transition: transform 0.25s;
-        }
-        .sidebar-link:hover {
-            color: rgba(255, 255, 255, 0.95);
-            background: rgba(99, 102, 241, 0.12);
-            transform: translateX(4px);
-        }
-        .sidebar-link:hover i { transform: scale(1.15); }
-
-        .sidebar-link.active {
-            color: white;
-            background: var(--sidebar-active);
-            box-shadow: inset 3px 0 0 var(--primary);
-        }
-        .sidebar-link.active::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, rgba(99, 102, 241, 0.15), transparent);
-            border-radius: 10px;
-        }
-
-        .sidebar .text-uppercase {
-            font-size: 0.65rem !important;
-            letter-spacing: 1.5px;
-            color: rgba(255, 255, 255, 0.25) !important;
-            font-weight: 700;
-        }
-
-        /* ============ MAIN CONTENT ============ */
-        main {
-            padding: 2rem 2.5rem !important;
-        }
-
-        /* ============ PAGE HEADER ============ */
-        .page-header {
-            position: relative;
-        }
-        .page-header h1 {
-            font-weight: 800;
-            font-size: 1.85rem;
-            letter-spacing: -0.5px;
-            color: var(--text-primary);
-        }
-
-        .btn-refresh {
-            background: var(--gradient-hero);
-            border: none;
-            color: white;
-            font-weight: 600;
-            font-size: 0.82rem;
-            padding: 0.55rem 1.3rem;
-            border-radius: 50px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
-            position: relative;
-            overflow: hidden;
-        }
-        .btn-refresh::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-        .btn-refresh:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 25px rgba(99, 102, 241, 0.45);
-            color: white;
-        }
-        .btn-refresh:hover::before { opacity: 1; }
-        .btn-refresh:hover .bi-arrow-clockwise {
-            animation: spin 0.6s ease-in-out;
-        }
-
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        /* ============ STAT CARDS ============ */
-        .card-stats {
-            background: var(--surface);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            border-radius: 16px;
-            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-            overflow: hidden;
-            position: relative;
-        }
-        .card-stats::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            border-radius: 16px 16px 0 0;
-            opacity: 0;
-            transition: opacity 0.35s;
-        }
-        .card-stats:hover {
-            transform: translateY(-6px);
-            background: var(--surface-hover);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(99, 102, 241, 0.1);
-        }
-        .card-stats:hover::before { opacity: 1; }
-
-        .card-stats.stat-primary::before { background: var(--gradient-hero); }
-        .card-stats.stat-success::before { background: var(--gradient-success); }
-        .card-stats.stat-warning::before { background: var(--gradient-warning); }
-        .card-stats.stat-info::before { background: var(--gradient-info); }
-
-        .card-stats .stat-value {
-            font-size: 1.9rem;
-            font-weight: 800;
-            letter-spacing: -1px;
-            line-height: 1.1;
-        }
-        .card-stats .stat-label {
-            font-size: 0.78rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-            letter-spacing: 0.2px;
-        }
-        .card-stats .stat-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-            transition: transform 0.3s;
-        }
-        .card-stats:hover .stat-icon { transform: scale(1.1) rotate(-5deg); }
-
-        .stat-primary .stat-value { color: var(--primary); }
-        .stat-primary .stat-icon { background: rgba(99, 102, 241, 0.1); color: var(--primary); }
-        .stat-success .stat-value { color: var(--success); }
-        .stat-success .stat-icon { background: rgba(16, 185, 129, 0.1); color: var(--success); }
-        .stat-warning .stat-value { color: var(--warning); }
-        .stat-warning .stat-icon { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
-        .stat-info .stat-value { color: var(--accent); }
-        .stat-info .stat-icon { background: rgba(6, 182, 212, 0.1); color: var(--accent); }
-
-        /* ============ SECTION TITLES ============ */
-        .section-title {
-            font-weight: 700;
-            font-size: 1.2rem;
-            color: var(--text-primary);
-            letter-spacing: -0.3px;
-        }
-        .section-subtitle {
-            font-size: 0.88rem;
-            color: var(--text-secondary);
-        }
-        .section-subtitle strong {
-            background: var(--gradient-hero);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            font-weight: 700;
-        }
-
-        /* ============ COURSE CARDS ============ */
-        .course-card {
-            background: var(--surface);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            border-left: 4px solid var(--primary);
-            border-radius: 16px;
-            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-            overflow: hidden;
-        }
-        .course-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.07);
-            background: var(--surface-hover);
-        }
-        .course-card.completed {
-            border-left-color: var(--success);
-        }
-        .course-card.locked {
-            border-left-color: #94a3b8;
-            opacity: 0.75;
-        }
-        .course-card.locked:hover {
-            opacity: 0.85;
-        }
-
-        .badge-in-progress {
-            background: linear-gradient(135deg, var(--primary), var(--primary-light)) !important;
-            font-weight: 600;
-            font-size: 0.7rem;
-            padding: 0.35em 0.85em;
-            border-radius: 50px;
-            letter-spacing: 0.3px;
-        }
-        .badge-locked {
-            background: rgba(100, 116, 139, 0.15) !important;
-            color: #64748b !important;
-            font-weight: 600;
-            font-size: 0.7rem;
-            padding: 0.35em 0.85em;
-            border-radius: 50px;
-            letter-spacing: 0.3px;
-        }
-
-        /* Progress bar */
-        .progress-modern {
-            height: 8px;
-            border-radius: 100px;
-            background: rgba(99, 102, 241, 0.08);
-            overflow: hidden;
-        }
-        .progress-modern .progress-bar {
-            background: var(--gradient-hero);
-            border-radius: 100px;
-            position: relative;
-            overflow: hidden;
-            transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .progress-modern .progress-bar::after {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%; right: 0; bottom: 0;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-            animation: shimmer 2.5s infinite;
-        }
-
-        @keyframes shimmer {
-            0% { left: -100%; }
-            100% { left: 100%; }
-        }
-
-        .btn-resume {
-            background: var(--gradient-hero);
-            border: none;
-            color: white;
-            font-weight: 600;
-            font-size: 0.85rem;
-            padding: 0.6rem 1.5rem;
-            border-radius: 12px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.25);
-        }
-        .btn-resume:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
-            color: white;
-        }
-        .btn-resume .bi {
-            transition: transform 0.3s;
-        }
-        .btn-resume:hover .bi {
-            transform: translateX(4px);
-        }
-
-        /* ============ PROFILE CARD ============ */
-        .profile-card {
-            background: var(--surface);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            border-radius: 16px;
-            overflow: hidden;
-            transition: all 0.35s;
-        }
-        .profile-card:hover {
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.07);
-        }
-        .profile-card .card-header-gradient {
-            background: var(--gradient-hero);
-            padding: 1.2rem 1.5rem;
-            position: relative;
-            overflow: hidden;
-        }
-        .profile-card .card-header-gradient::before {
-            content: '';
-            position: absolute;
-            top: -50%; right: -30%;
-            width: 120px; height: 120px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 50%;
-        }
-        .profile-card .card-header-gradient::after {
-            content: '';
-            position: absolute;
-            bottom: -40%; left: -20%;
-            width: 80px; height: 80px;
-            background: rgba(255,255,255,0.06);
-            border-radius: 50%;
-        }
-        .profile-card .card-header-gradient h5 {
-            color: white;
-            font-weight: 700;
-            font-size: 1rem;
-            margin: 0;
-            position: relative;
-            z-index: 1;
-        }
-
-        .badge-strength {
-            background: rgba(99, 102, 241, 0.08);
-            color: var(--primary-dark);
-            border: 1px solid rgba(99, 102, 241, 0.2);
-            font-weight: 600;
-            font-size: 0.75rem;
-            padding: 0.4em 0.9em;
-            border-radius: 50px;
-            transition: all 0.25s;
-        }
-        .badge-strength:hover {
-            background: rgba(99, 102, 241, 0.15);
-            transform: translateY(-1px);
-        }
-        .badge-gap {
-            background: rgba(239, 68, 68, 0.06);
-            color: var(--danger);
-            border: 1px solid rgba(239, 68, 68, 0.15);
-            font-weight: 600;
-            font-size: 0.75rem;
-            padding: 0.4em 0.9em;
-            border-radius: 50px;
-            transition: all 0.25s;
-        }
-        .badge-gap:hover {
-            background: rgba(239, 68, 68, 0.12);
-            transform: translateY(-1px);
-        }
-
-        .insight-box {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.06), rgba(6, 182, 212, 0.06));
-            border: 1px solid rgba(99, 102, 241, 0.12);
-            border-radius: 12px;
-            padding: 1rem 1.2rem;
-            font-size: 0.82rem;
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-        .insight-box i { color: var(--primary); }
-        .insight-box strong { color: var(--primary-dark); }
-
-        .subsection-label {
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 1.2px;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-        }
-
-        /* ============ LOCKED COURSE META ============ */
-        .course-meta {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-        }
-        .course-meta i { font-size: 0.75rem; }
-
-        .lock-icon {
-            width: 40px; height: 40px;
-            border-radius: 12px;
-            background: rgba(100, 116, 139, 0.08);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #94a3b8;
-            font-size: 1.1rem;
-            transition: all 0.3s;
-        }
-        .course-card.locked:hover .lock-icon {
-            background: rgba(99, 102, 241, 0.08);
-            color: var(--primary);
-        }
-
-        /* ============ UP-NEXT LABEL ============ */
-        .up-next-label {
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .up-next-label::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: linear-gradient(90deg, rgba(100,116,139,0.2), transparent);
-        }
-
-        /* ============ ALERTS ============ */
-        .alert {
-            border-radius: 12px;
-            font-size: 0.88rem;
-            border: none;
-            backdrop-filter: blur(10px);
-        }
-
-        /* ============ ANIMATIONS ============ */
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-in {
-            animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-            opacity: 0;
-        }
-        .delay-1 { animation-delay: 0.08s; }
-        .delay-2 { animation-delay: 0.16s; }
-        .delay-3 { animation-delay: 0.24s; }
-        .delay-4 { animation-delay: 0.32s; }
-        .delay-5 { animation-delay: 0.40s; }
-        .delay-6 { animation-delay: 0.48s; }
-        .delay-7 { animation-delay: 0.56s; }
-        .delay-8 { animation-delay: 0.64s; }
-
-        /* ============ RESPONSIVE ============ */
-        @media (max-width: 767.98px) {
-            main { padding: 1.25rem !important; }
-            .page-header h1 { font-size: 1.4rem; }
-            .card-stats .stat-value { font-size: 1.5rem; }
-        }
-    </style>
-</head>
-<body class="d-flex flex-column min-vh-100">
-
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
-        <div class="container-fluid px-4">
-            <a class="navbar-brand fw-bold" href="{% url 'welcome' %}">
-                <i class="bi bi-compass me-1"></i>PathFinder AI
-            </a>
-
-            <div class="d-flex ms-auto align-items-center">
-                <span class="text-light me-3 d-none d-md-block" style="font-size:0.88rem; color: rgba(255,255,255,0.6) !important;">
-                    Welcome, <span style="color: rgba(255,255,255,0.9);">{{ user.first_name }}</span>!
-                </span>
-                <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">
-                    <i class="bi bi-box-arrow-right me-1"></i>Logout
-                </a>
+<!-- Stats Row -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-sm-6 mb-3 animate-in delay-2">
+        <div class="card card-stats stat-primary h-100 border-0">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="stat-value mb-1">75%</p>
+                        <p class="stat-label mb-0">Path Completion</p>
+                        <span class="stat-trend text-success"><i class="bi bi-arrow-up-short"></i> +12% this week</span>
+                    </div>
+                    <div class="stat-icon"><i class="bi bi-trophy-fill"></i></div>
+                </div>
             </div>
         </div>
-    </nav>
-
-    <div class="container-fluid flex-grow-1">
-        <div class="row">
-            <!-- Sidebar -->
-            <nav class="col-md-3 col-lg-2 d-md-block sidebar py-4 collapse" id="sidebarMenu">
-                <div class="position-sticky">
-                    <ul class="nav flex-column px-2">
-                        <li class="nav-item">
-                            <a class="sidebar-link active" href="#">
-                                <i class="bi bi-grid-1x2-fill me-2"></i> Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="sidebar-link" href="#">
-                                <i class="bi bi-map-fill me-2"></i> My Learning Path
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="sidebar-link" href="#">
-                                <i class="bi bi-journal-bookmark-fill me-2"></i> Saved Courses
-                            </a>
-                        </li>
-                        <li class="nav-item mt-4">
-                            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mb-1 text-uppercase text-muted">
-                                <span>Settings</span>
-                            </h6>
-                        </li>
-                        <li class="nav-item">
-                            <a class="sidebar-link" href="#">
-                                <i class="bi bi-person-circle me-2"></i> Profile Setup
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="sidebar-link" href="#">
-                                <i class="bi bi-sliders me-2"></i> Preferences
-                            </a>
-                        </li>
-                    </ul>
+    </div>
+    <div class="col-xl-3 col-sm-6 mb-3 animate-in delay-3">
+        <div class="card card-stats stat-success h-100 border-0">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="stat-value mb-1">12</p>
+                        <p class="stat-label mb-0">Courses Completed</p>
+                        <span class="stat-trend text-muted">4 certificates earned</span>
+                    </div>
+                    <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
                 </div>
-            </nav>
-
-            <!-- Main Content -->
-            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
-
-                <!-- Django Messages Block (In case of notifications) -->
-                {% if messages %}
-                    {% for message in messages %}
-                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                            {{ message }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    {% endfor %}
-                {% endif %}
-
-                <!-- Page Header -->
-                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom page-header animate-in delay-1">
-                    <h1 class="h2 fw-bold">Overview</h1>
-                    <div class="btn-toolbar mb-2 mb-md-0">
-                        <button type="button" class="btn btn-refresh">
-                            <i class="bi bi-arrow-clockwise me-1"></i> Refresh Recommendations
-                        </button>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6 mb-3 animate-in delay-4">
+        <div class="card card-stats stat-warning h-100 border-0">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="stat-value mb-1">3</p>
+                        <p class="stat-label mb-0">Path Modules</p>
+                        <span class="stat-trend text-primary">1 active · 2 queued</span>
                     </div>
+                    <div class="stat-icon"><i class="bi bi-layers-fill"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6 mb-3 animate-in delay-5">
+        <div class="card card-stats stat-info h-100 border-0">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="stat-value mb-1">24h</p>
+                        <p class="stat-label mb-0">Learning Time</p>
+                        <span class="stat-trend text-success"><i class="bi bi-fire"></i> 5-day streak</span>
+                    </div>
+                    <div class="stat-icon"><i class="bi bi-clock-history"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Dashboard Split -->
+<div class="row">
+    <!-- Current Active Course + Quick Link to Full Path -->
+    <div class="col-lg-8 mb-4 animate-in delay-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0" style="font-size: 1.15rem;">Current Active Module</h4>
+            <a href="{% url 'learning_path' %}" class="text-decoration-none fw-semibold small" style="color: var(--primary);">
+                View Full Learning Path <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="card border-0 mb-4 course-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge badge-in-progress">
+                            <i class="bi bi-lightning-charge-fill me-1"></i>Step 1 · In Progress
+                        </span>
+                        <span class="badge badge-match">
+                            <i class="bi bi-stars me-1"></i>96% Profile Match
+                        </span>
+                    </div>
+                    <span class="text-muted small"><i class="bi bi-clock me-1"></i> ~1.5 weeks left</span>
                 </div>
 
-                <!-- Stats Row -->
-                <div class="row mb-4">
-                    <div class="col-xl-3 col-sm-6 mb-3 animate-in delay-2">
-                        <div class="card card-stats stat-primary h-100 border-0">
-                            <div class="card-body p-3">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <p class="stat-value mb-1">75%</p>
-                                        <p class="stat-label mb-0">Path Completion</p>
-                                    </div>
-                                    <div class="stat-icon">
-                                        <i class="bi bi-trophy"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                <h5 class="card-title fw-bold mt-2 mb-2">Python for Data Analysis</h5>
+                <p class="card-text mb-3" style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.65;">
+                    Master pandas, NumPy, and exploratory data visualization to bridge your data manipulation gap before transitioning into supervised machine learning.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <span class="skill-chip">Pandas</span>
+                    <span class="skill-chip">NumPy</span>
+                    <span class="skill-chip">Matplotlib</span>
+                    <span class="skill-chip">Data Cleaning</span>
+                </div>
+
+                <div>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="fw-semibold" style="color: var(--text-secondary); font-size: 0.78rem;">Module 6 of 10 Completed</span>
+                        <span class="fw-bold" style="color: var(--primary); font-size: 0.78rem;">60%</span>
                     </div>
-                    <div class="col-xl-3 col-sm-6 mb-3 animate-in delay-3">
-                        <div class="card card-stats stat-success h-100 border-0">
-                            <div class="card-body p-3">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <p class="stat-value mb-1">12</p>
-                                        <p class="stat-label mb-0">Courses Completed</p>
-                                    </div>
-                                    <div class="stat-icon">
-                                        <i class="bi bi-check-circle"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-3 col-sm-6 mb-3 animate-in delay-4">
-                        <div class="card card-stats stat-warning h-100 border-0">
-                            <div class="card-body p-3">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <p class="stat-value mb-1">3</p>
-                                        <p class="stat-label mb-0">Active Courses</p>
-                                    </div>
-                                    <div class="stat-icon">
-                                        <i class="bi bi-play-circle"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-3 col-sm-6 mb-3 animate-in delay-5">
-                        <div class="card card-stats stat-info h-100 border-0">
-                            <div class="card-body p-3">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <p class="stat-value mb-1">24h</p>
-                                        <p class="stat-label mb-0">Learning Time</p>
-                                    </div>
-                                    <div class="stat-icon">
-                                        <i class="bi bi-clock-history"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="progress progress-modern">
+                        <div class="progress-bar" role="progressbar" style="width: 60%"></div>
                     </div>
                 </div>
 
-                <!-- Learning Path Section -->
-                <h3 class="section-title mb-2 animate-in delay-6">Your Personalized Learning Path</h3>
-                <p class="section-subtitle mb-4 animate-in delay-6">Target: <strong>Data Scientist</strong> &nbsp;·&nbsp; Generated based on your skills &amp; interests.</p>
-
-                <div class="row">
-                    <!-- Current Course -->
-                    <div class="col-md-8 mb-4">
-                        <div class="card border-0 mb-4 course-card animate-in delay-7">
-                            <div class="card-body p-4">
-                                <span class="badge badge-in-progress mb-2">
-                                    <i class="bi bi-lightning-charge-fill me-1"></i>In Progress
-                                </span>
-                                <h5 class="card-title fw-bold mt-1 mb-2">Python for Data Analysis</h5>
-                                <p class="card-text" style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7;">Master pandas, NumPy, and basic data visualization to prepare for advanced machine learning concepts.</p>
-                                <div class="mt-3">
-                                    <div class="d-flex justify-content-between small mb-2">
-                                        <span class="fw-semibold" style="color: var(--text-secondary); font-size: 0.78rem;">Progress</span>
-                                        <span class="fw-bold" style="color: var(--primary); font-size: 0.78rem;">60%</span>
-                                    </div>
-                                    <div class="progress progress-modern">
-                                        <div class="progress-bar" role="progressbar" style="width: 60%" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
-                                    </div>
-                                </div>
-                                <div class="mt-4 text-end">
-                                    <button class="btn btn-resume">Resume Course <i class="bi bi-arrow-right ms-1"></i></button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Up Next -->
-                        <div class="up-next-label mb-3 mt-5 animate-in delay-8">Up Next</div>
-
-                        <div class="card border-0 mb-3 course-card locked animate-in delay-8">
-                            <div class="card-body d-flex justify-content-between align-items-center p-3 px-4">
-                                <div>
-                                    <span class="badge badge-locked mb-1">
-                                        <i class="bi bi-lock me-1"></i>Locked
-                                    </span>
-                                    <h6 class="card-title fw-bold mb-1" style="font-size: 0.95rem;">Intro to Machine Learning (Scikit-Learn)</h6>
-                                    <span class="course-meta"><i class="bi bi-bar-chart me-1"></i> Intermediate &nbsp;·&nbsp; Est. 4 weeks</span>
-                                </div>
-                                <div class="lock-icon">
-                                    <i class="bi bi-lock-fill"></i>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="card border-0 mb-3 course-card locked animate-in delay-8">
-                            <div class="card-body d-flex justify-content-between align-items-center p-3 px-4">
-                                <div>
-                                    <span class="badge badge-locked mb-1">
-                                        <i class="bi bi-lock me-1"></i>Locked
-                                    </span>
-                                    <h6 class="card-title fw-bold mb-1" style="font-size: 0.95rem;">Deep Learning Fundamentals</h6>
-                                    <span class="course-meta"><i class="bi bi-bar-chart me-1"></i> Advanced &nbsp;·&nbsp; Est. 6 weeks</span>
-                                </div>
-                                <div class="lock-icon">
-                                    <i class="bi bi-lock-fill"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Side Panel: Profile Summary -->
-                    <div class="col-md-4 animate-in delay-7">
-                        <div class="card border-0 mb-4 profile-card">
-                            <div class="card-header-gradient">
-                                <h5><i class="bi bi-person-lines-fill me-2"></i>Profile Analysis</h5>
-                            </div>
-                            <div class="card-body p-4">
-
-                                <p class="subsection-label mb-2 mt-1">Strengths</p>
-                                <div class="d-flex flex-wrap gap-2 mb-4">
-                                    <span class="badge badge-strength">Python</span>
-                                    <span class="badge badge-strength">Basic SQL</span>
-                                    <span class="badge badge-strength">Mathematics</span>
-                                </div>
-
-                                <p class="subsection-label mb-2">Knowledge Gaps</p>
-                                <div class="d-flex flex-wrap gap-2 mb-4">
-                                    <span class="badge badge-gap">Data Visualization</span>
-                                    <span class="badge badge-gap">Algorithm Optimization</span>
-                                </div>
-
-                                <div class="insight-box mt-3">
-                                    <i class="bi bi-lightbulb-fill me-1"></i> Your recommendations were generated using <strong>collaborative filtering</strong> based on users with similar backgrounds.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <a href="{% url 'learning_path' %}" class="btn btn-outline-secondary btn-sm rounded-3 px-3 fw-semibold">
+                        View All 3 Steps
+                    </a>
+                    <button class="btn btn-gradient" onclick="showToast('Resuming Module 7: Pandas GroupBy Operations...')">
+                        Resume Course <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
                 </div>
-
-            </main>
+            </div>
         </div>
     </div>
 
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+    <!-- Side Panel: Profile Summary -->
+    <div class="col-lg-4 animate-in delay-5">
+        <div class="card border-0 mb-4 profile-card">
+            <div class="card-header-gradient">
+                <h5><i class="bi bi-person-lines-fill me-2"></i>Profile Analysis</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="subsection-label">Role Readiness Score</span>
+                        <span class="fw-bold text-primary" style="font-size: 0.85rem;">68 / 100</span>
+                    </div>
+                    <div class="progress progress-modern" style="height: 6px;">
+                        <div class="progress-bar" style="width: 68%;"></div>
+                    </div>
+                </div>
+
+                <p class="subsection-label mb-2">Verified Strengths</p>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <span class="badge badge-strength"><i class="bi bi-check2 me-1"></i>Python</span>
+                    <span class="badge badge-strength"><i class="bi bi-check2 me-1"></i>Basic SQL</span>
+                    <span class="badge badge-strength"><i class="bi bi-check2 me-1"></i>Mathematics</span>
+                </div>
+
+                <p class="subsection-label mb-2">Identified Skill Gaps</p>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <span class="badge badge-gap"><i class="bi bi-exclamation-circle me-1"></i>Data Visualization</span>
+                    <span class="badge badge-gap"><i class="bi bi-exclamation-circle me-1"></i>Algorithm Optimization</span>
+                </div>
+
+                <div class="insight-box mt-3">
+                    <i class="bi bi-lightbulb-fill me-1"></i> Your path was generated using <strong>collaborative filtering (KNN &amp; Cosine Similarity)</strong> by matching your skill profile with learners who reached <strong>Data Scientist</strong> roles.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('refreshRecBtn').addEventListener('click', function () {
+        const btn = this;
+        btn.classList.add('spinning');
+        btn.disabled = true;
+        setTimeout(() => {
+            btn.classList.remove('spinning');
+            btn.disabled = false;
+            showToast('Collaborative filtering model refreshed your course rankings!');
+        }, 850);
+    });
+</script>
+{% endblock %}

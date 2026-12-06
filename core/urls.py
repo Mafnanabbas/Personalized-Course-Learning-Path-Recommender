@@ -27,5 +27,8 @@ urlpatterns = [
     path('create-account/', views.create_account, name='create_account'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
-    path('dashboard/', views.dashboard, name='dashboard')
+    path('dashboard/', views.dashboard, name='dashboard'),
+    path('dashboard/learning-path/', views.learning_path, name='learning_path'),
+    path('dashboard/saved-courses/', views.saved_courses, name='saved_courses'),
+    path('dashboard/settings/', views.profile_settings, name='profile_settings'),
 ]

@@ -1,0 +1,233 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Learning Path{% endblock %}
+
+{% block extra_css %}
+<style>
+    .path-timeline {
+        position: relative;
+        padding-left: 2.25rem;
+    }
+    .path-timeline::before {
+        content: '';
+        position: absolute;
+        left: 11px;
+        top: 24px;
+        bottom: 24px;
+        width: 2px;
+        background: linear-gradient(180deg, var(--primary) 0%, rgba(148, 163, 184, 0.35) 100%);
+    }
+    .timeline-node {
+        position: relative;
+    }
+    .timeline-dot {
+        position: absolute;
+        left: -2.25rem;
+        top: 1.65rem;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: white;
+        border: 3px solid var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+    .timeline-dot.active-pulse::after {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--primary);
+    }
+    .timeline-dot.locked-dot {
+        border-color: #cbd5e1;
+        box-shadow: none;
+    }
+    .roadmap-card {
+        background: var(--surface);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-left: 4px solid var(--primary);
+        border-radius: 16px;
+        transition: all 0.3s;
+    }
+    .roadmap-card.locked {
+        border-left-color: #94a3b8;
+        opacity: 0.85;
+    }
+    .roadmap-card:hover {
+        background: var(--surface-hover);
+        box-shadow: 0 12px 30px rgba(15, 10, 42, 0.06);
+        opacity: 1;
+    }
+    .filter-pill {
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.45rem 1.1rem;
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        background: white;
+        color: var(--text-secondary);
+        transition: all 0.25s;
+    }
+    .filter-pill.active, .filter-pill:hover {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+    @media (max-width: 767.98px) {
+        .path-timeline { padding-left: 0; }
+        .path-timeline::before, .timeline-dot { display: none; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex justify-content-between flex-wrap align-items-center pt-2 pb-3 mb-4 border-bottom page-header animate-in delay-1">
+    <div>
+        <h1 class="h2 fw-bold mb-1">Personalized Learning Path</h1>
+        <p class="text-muted small mb-0">Target Career: <strong class="text-primary">Data Scientist</strong> · Estimated Total Duration: <strong>13 Weeks</strong></p>
+    </div>
+    <div class="d-flex gap-2 mt-2 mt-md-0" id="pathFilterGroup">
+        <button class="filter-pill active" onclick="filterSteps('all', this)">All Steps (3)</button>
+        <button class="filter-pill" onclick="filterSteps('active', this)">In Progress (1)</button>
+        <button class="filter-pill" onclick="filterSteps('locked', this)">Upcoming (2)</button>
+    </div>
+</div>
+
+<!-- Sequential Timeline -->
+<div class="path-timeline animate-in delay-2">
+
+    <!-- Step 1 -->
+    <div class="timeline-node step-item" data-status="active">
+        <div class="timeline-dot active-pulse"></div>
+        <div class="card border-0 mb-4 roadmap-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill" style="background: var(--primary);">Step 1 · In Progress</span>
+                        <span class="badge rounded-pill" style="background: rgba(16, 185, 129, 0.12); color: #059669;">96% Match</span>
+                    </div>
+                    <span class="text-muted small fw-semibold"><i class="bi bi-calendar-week me-1"></i> 3 Weeks · Beginner–Intermediate</span>
+                </div>
+
+                <h4 class="fw-bold mt-2 mb-2">Python for Data Analysis</h4>
+                <p class="text-secondary small mb-3" style="line-height: 1.65;">
+                    Master pandas, NumPy, and exploratory data visualization to bridge your data manipulation gap before transitioning into supervised machine learning.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <span class="skill-chip">Pandas</span>
+                    <span class="skill-chip">NumPy</span>
+                    <span class="skill-chip">Matplotlib</span>
+                    <span class="skill-chip">Data Cleaning</span>
+                </div>
+
+                <div class="row align-items-center g-3">
+                    <div class="col-md-8">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-muted fw-semibold">6 of 10 Modules Completed</span>
+                            <span class="fw-bold text-primary">60%</span>
+                        </div>
+                        <div class="progress progress-modern">
+                            <div class="progress-bar" style="width: 60%;"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <button class="btn btn-gradient w-100 w-md-auto" onclick="showToast('Launching Module 7...')">
+                            Continue Step 1 <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="timeline-node step-item" data-status="locked">
+        <div class="timeline-dot locked-dot"></div>
+        <div class="card border-0 mb-4 roadmap-card locked">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill bg-secondary bg-opacity-25 text-dark"><i class="bi bi-lock-fill me-1"></i>Step 2 · Locked</span>
+                        <span class="badge rounded-pill" style="background: rgba(99, 102, 241, 0.12); color: var(--primary);">92% Match</span>
+                    </div>
+                    <span class="text-muted small fw-semibold"><i class="bi bi-calendar-week me-1"></i> 4 Weeks · Intermediate</span>
+                </div>
+
+                <h4 class="fw-bold mt-2 mb-2">Intro to Machine Learning (Scikit-Learn)</h4>
+                <p class="text-secondary small mb-3" style="line-height: 1.65;">
+                    Build regression, classification, and clustering pipelines using Scikit-Learn. Directly addresses your Algorithm Optimization skill gap.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="skill-chip">KNN</span>
+                    <span class="skill-chip">Cosine Similarity</span>
+                    <span class="skill-chip">Linear Regression</span>
+                    <span class="skill-chip">Model Evaluation</span>
+                </div>
+
+                <div class="p-2 px-3 rounded-3 d-inline-flex align-items-center gap-2 small" style="background: rgba(100, 116, 139, 0.08); color: var(--text-secondary);">
+                    <i class="bi bi-info-circle-fill text-primary"></i>
+                    <span>Prerequisite: Reach <strong>80% completion</strong> in Step 1 to unlock automatically.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="timeline-node step-item" data-status="locked">
+        <div class="timeline-dot locked-dot"></div>
+        <div class="card border-0 mb-4 roadmap-card locked">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill bg-secondary bg-opacity-25 text-dark"><i class="bi bi-lock-fill me-1"></i>Step 3 · Locked</span>
+                        <span class="badge rounded-pill" style="background: rgba(99, 102, 241, 0.12); color: var(--primary);">89% Match</span>
+                    </div>
+                    <span class="text-muted small fw-semibold"><i class="bi bi-calendar-week me-1"></i> 6 Weeks · Advanced</span>
+                </div>
+
+                <h4 class="fw-bold mt-2 mb-2">Deep Learning &amp; Neural Networks</h4>
+                <p class="text-secondary small mb-3" style="line-height: 1.65;">
+                    Design multi-layer neural architectures, tune hyperparameters, and deploy production-ready AI models for your final capstone portfolio.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="skill-chip">Neural Networks</span>
+                    <span class="skill-chip">Backpropagation</span>
+                    <span class="skill-chip">PyTorch</span>
+                </div>
+
+                <div class="p-2 px-3 rounded-3 d-inline-flex align-items-center gap-2 small" style="background: rgba(100, 116, 139, 0.08); color: var(--text-secondary);">
+                    <i class="bi bi-info-circle-fill text-primary"></i>
+                    <span>Prerequisite: Complete <strong>Step 2</strong> to unlock this capstone module.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function filterSteps(status, btn) {
+        document.querySelectorAll('#pathFilterGroup .filter-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+
+        document.querySelectorAll('.step-item').forEach(item => {
+            if (status === 'all' || item.dataset.status === status) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

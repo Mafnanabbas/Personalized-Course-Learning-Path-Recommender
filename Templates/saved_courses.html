@@ -1,0 +1,174 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Saved Courses{% endblock %}
+
+{% block extra_css %}
+<style>
+    .catalog-card {
+        background: var(--surface);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-radius: 16px;
+        transition: all 0.3s;
+        height: 100%;
+    }
+    .catalog-card:hover {
+        transform: translateY(-4px);
+        background: var(--surface-hover);
+        box-shadow: 0 15px 35px rgba(15, 10, 42, 0.07);
+    }
+    .search-bar-glass {
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 12px;
+        padding: 0.65rem 1rem;
+    }
+    .search-bar-glass:focus {
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        border-color: var(--primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex justify-content-between flex-wrap align-items-center pt-2 pb-3 mb-4 border-bottom page-header animate-in delay-1">
+    <div>
+        <h1 class="h2 fw-bold mb-1">Saved Courses &amp; Catalog</h1>
+        <p class="text-muted small mb-0">Manage your bookmarked modules and explore supplementary AI-matched courses.</p>
+    </div>
+    <div class="mt-2 mt-md-0" style="min-width: 260px;">
+        <input type="text" id="courseSearchInput" class="form-control search-bar-glass" placeholder="Search courses or skills..." onkeyup="filterCatalog()">
+    </div>
+</div>
+
+<!-- Saved Courses Grid -->
+<h5 class="fw-bold mb-3 animate-in delay-2"><i class="bi bi-bookmark-heart-fill text-primary me-2"></i>Your Bookmarked Courses</h5>
+<div class="row g-4 mb-5 animate-in delay-2" id="savedCoursesGrid">
+    <div class="col-md-6 col-lg-4 course-item" data-keywords="python data analysis pandas numpy">
+        <div class="card catalog-card border-0 p-4 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge rounded-pill" style="background: rgba(16, 185, 129, 0.12); color: #059669;">96% Match</span>
+                    <button class="btn btn-sm btn-light text-primary rounded-circle" title="Remove Bookmark" onclick="removeSavedCard(this, 'Python for Data Analysis')">
+                        <i class="bi bi-bookmark-fill"></i>
+                    </button>
+                </div>
+                <h5 class="fw-bold mb-2">Python for Data Analysis</h5>
+                <p class="text-secondary small mb-3">Master pandas, NumPy, and data visualization workflows for real-world datasets.</p>
+                <div class="d-flex flex-wrap gap-1 mb-4">
+                    <span class="skill-chip">Pandas</span>
+                    <span class="skill-chip">NumPy</span>
+                    <span class="skill-chip">Matplotlib</span>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <span class="text-muted small"><i class="bi bi-clock me-1"></i>3 Weeks</span>
+                <a href="{% url 'learning_path' %}" class="btn btn-gradient btn-sm">Open Course</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recommended Electives -->
+<h5 class="fw-bold mb-3 animate-in delay-3"><i class="bi bi-stars text-primary me-2"></i>Recommended Electives for Data Scientists</h5>
+<div class="row g-4 animate-in delay-3" id="electiveCoursesGrid">
+    <div class="col-md-6 col-lg-4 course-item" data-keywords="sql databases querying postgresql">
+        <div class="card catalog-card border-0 p-4 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge rounded-pill" style="background: rgba(99, 102, 241, 0.12); color: var(--primary);">90% Match</span>
+                    <button class="btn btn-sm btn-light text-secondary rounded-circle" title="Save Course" onclick="saveElective(this, 'Advanced SQL & Data Warehousing')">
+                        <i class="bi bi-bookmark"></i>
+                    </button>
+                </div>
+                <h5 class="fw-bold mb-2">Advanced SQL &amp; Data Warehousing</h5>
+                <p class="text-secondary small mb-3">Write analytical window functions, optimize query plans, and model relational schemas.</p>
+                <div class="d-flex flex-wrap gap-1 mb-4">
+                    <span class="skill-chip">PostgreSQL</span>
+                    <span class="skill-chip">Window Functions</span>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <span class="text-muted small"><i class="bi bi-clock me-1"></i>2 Weeks</span>
+                <button class="btn btn-outline-primary btn-sm rounded-3 fw-semibold" onclick="showToast('Added Advanced SQL to your electives queue!')">+ Add to Queue</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4 course-item" data-keywords="nlp natural language processing transformers text">
+        <div class="card catalog-card border-0 p-4 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge rounded-pill" style="background: rgba(99, 102, 241, 0.12); color: var(--primary);">87% Match</span>
+                    <button class="btn btn-sm btn-light text-secondary rounded-circle" title="Save Course" onclick="saveElective(this, 'Applied Natural Language Processing')">
+                        <i class="bi bi-bookmark"></i>
+                    </button>
+                </div>
+                <h5 class="fw-bold mb-2">Applied Natural Language Processing</h5>
+                <p class="text-secondary small mb-3">Build text classification, TF-IDF vectorizers, and sentiment analysis pipelines in Python.</p>
+                <div class="d-flex flex-wrap gap-1 mb-4">
+                    <span class="skill-chip">TF-IDF</span>
+                    <span class="skill-chip">Tokenization</span>
+                    <span class="skill-chip">Embeddings</span>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <span class="text-muted small"><i class="bi bi-clock me-1"></i>4 Weeks</span>
+                <button class="btn btn-outline-primary btn-sm rounded-3 fw-semibold" onclick="showToast('Added Applied NLP to your electives queue!')">+ Add to Queue</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4 course-item" data-keywords="git docker deployment mlops api">
+        <div class="card catalog-card border-0 p-4 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge rounded-pill" style="background: rgba(99, 102, 241, 0.12); color: var(--primary);">84% Match</span>
+                    <button class="btn btn-sm btn-light text-secondary rounded-circle" title="Save Course" onclick="saveElective(this, 'Deploying ML Models with Django & APIs')">
+                        <i class="bi bi-bookmark"></i>
+                    </button>
+                </div>
+                <h5 class="fw-bold mb-2">Deploying ML Models with Django &amp; APIs</h5>
+                <p class="text-secondary small mb-3">Serve trained Scikit-Learn models over REST endpoints and connect them to web dashboards.</p>
+                <div class="d-flex flex-wrap gap-1 mb-4">
+                    <span class="skill-chip">Django</span>
+                    <span class="skill-chip">REST APIs</span>
+                    <span class="skill-chip">Scikit-Learn</span>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <span class="text-muted small"><i class="bi bi-clock me-1"></i>3 Weeks</span>
+                <button class="btn btn-outline-primary btn-sm rounded-3 fw-semibold" onclick="showToast('Added Deploying ML Models to your electives queue!')">+ Add to Queue</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function filterCatalog() {
+        const query = document.getElementById('courseSearchInput').value.toLowerCase();
+        document.querySelectorAll('.course-item').forEach(card => {
+            const text = (card.innerText + ' ' + card.dataset.keywords).toLowerCase();
+            card.style.display = text.includes(query) ? 'block' : 'none';
+        });
+    }
+
+    function removeSavedCard(btn, title) {
+        const col = btn.closest('.course-item');
+        col.remove();
+        document.getElementById('savedCountBadge').textContent = document.querySelectorAll('#savedCoursesGrid .course-item').length;
+        showToast(`Removed "${title}" from saved courses.`);
+    }
+
+    function saveElective(btn, title) {
+        const icon = btn.querySelector('i');
+        const saved = icon.classList.toggle('bi-bookmark-fill');
+        icon.classList.toggle('bi-bookmark', !saved);
+        btn.classList.toggle('text-primary', saved);
+        showToast(saved ? `Bookmarked "${title}"!` : `Removed "${title}" from bookmarks.`);
+    }
+</script>
+{% endblock %}
