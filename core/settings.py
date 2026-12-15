@@ -14,6 +14,21 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
+
+MAILERS = {
+    'default': {
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS':{
+            'host': 'smtp.gmail.com',
+            'port': 587,
+            'use_tls': True,
+            'username': 'mafnanabbas@gmail.com',
+            'password': 'rpntgcsxvbpoyvaq',
+        } 
+    }
+}
+DEFAULT_FROM_EMAIL = 'mafnanabbas@gmail.com'
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
@@ -129,9 +144,3 @@ STATIC_URL = 'static/'
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
