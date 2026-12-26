@@ -13,7 +13,10 @@ class UserProfile(models.Model):
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     education_level = models.CharField(max_length=20, choices=LEVEL_CHOICES, default='FSc')
-    subject_scores = models.JSONField(default=dict, blank=True)  # e.g., {"Math": 85, "Physics": 78, "Computer": 92}
+    degree_major = models.CharField(max_length=50, blank=True, default='cs')
+    past_education = models.CharField(max_length=150, blank=True, default='')
+    past_score = models.FloatField(null=True, blank=True)
+    subject_scores = models.JSONField(default=dict, blank=True)
     interests = models.TextField(blank=True, default='')
     target_field = models.CharField(max_length=150, blank=True, default='')
     weekly_hours = models.IntegerField(default=10)

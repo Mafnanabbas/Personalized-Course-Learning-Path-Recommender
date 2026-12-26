@@ -27,6 +27,17 @@
         box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
         border-color: var(--primary);
     }
+    .empty-saved-box {
+        background: rgba(99, 102, 241, 0.04);
+        border: 1.5px dashed rgba(99, 102, 241, 0.25);
+        border-radius: 16px;
+    }
+    .topics-list {
+        background: rgba(99, 102, 241, 0.04);
+        border: 1px solid rgba(99, 102, 241, 0.12);
+        border-radius: 10px;
+        padding: 0.65rem 0.85rem;
+    }
 </style>
 {% endblock %}
 
@@ -35,114 +46,137 @@
 <div class="d-flex justify-content-between flex-wrap align-items-center pt-2 pb-3 mb-4 border-bottom page-header animate-in delay-1">
     <div>
         <h1 class="h2 fw-bold mb-1">Saved Courses &amp; Catalog</h1>
-        <p class="text-muted small mb-0">Manage your bookmarked modules and explore supplementary AI-matched courses.</p>
+        <p class="text-muted small mb-0">
+            Manage your bookmarked pathways for <strong>{{ analysis.education_level }}</strong>, preview topics, and launch any course straight into your Learning Path.
+        </p>
     </div>
     <div class="mt-2 mt-md-0" style="min-width: 260px;">
-        <input type="text" id="courseSearchInput" class="form-control search-bar-glass" placeholder="Search courses or skills..." onkeyup="filterCatalog()">
+        <input type="text" id="courseSearchInput" class="form-control search-bar-glass" placeholder="Search courses or topics..." onkeyup="filterCatalog()">
     </div>
 </div>
 
-<!-- Saved Courses Grid -->
-<h5 class="fw-bold mb-3 animate-in delay-2"><i class="bi bi-bookmark-heart-fill text-primary me-2"></i>Your Bookmarked Courses</h5>
+<!-- Your Bookmarked Courses (Synced with Backend) -->
+<div class="d-flex justify-content-between align-items-center mb-3 animate-in delay-2">
+    <h5 class="fw-bold mb-0">
+        <i class="bi bi-bookmark-heart-fill text-primary me-2"></i>Your Bookmarked Courses
+        <span class="badge rounded-pill ms-1" style="background: rgba(99, 102, 241, 0.12); color: var(--primary);" id="savedHeaderCount">{{ saved_count }}</span>
+    </h5>
+</div>
+
 <div class="row g-4 mb-5 animate-in delay-2" id="savedCoursesGrid">
-    <div class="col-md-6 col-lg-4 course-item" data-keywords="python data analysis pandas numpy">
+    {% for rec in saved_recs %}
+    <div class="col-md-6 col-lg-4 course-item" data-pathway-id="{{ rec.db_id }}" data-keywords="{{ rec.title|lower }} {{ rec.subtitle|lower }} {% for s in rec.subjects_to_opt %}{{ s|lower }} {% endfor %}">
         <div class="card catalog-card border-0 p-4 d-flex flex-column justify-content-between">
             <div>
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="badge rounded-pill" style="background: rgba(16, 185, 129, 0.12); color: #059669;">96% Match</span>
-                    <button class="btn btn-sm btn-light text-primary rounded-circle" title="Remove Bookmark" onclick="removeSavedCard(this, 'Python for Data Analysis')">
+                    <span class="badge rounded-pill" style="background: rgba(16, 185, 129, 0.12); color: #059669;">
+                        {{ rec.match_score }}% Match
+                    </span>
+                    <button class="btn btn-sm btn-light text-primary rounded-circle bookmark-btn"
+                            title="Remove Bookmark"
+                            onclick="toggleSavePathway({{ rec.db_id }}, this, '{{ rec.title|escapejs }}')">
                         <i class="bi bi-bookmark-fill"></i>
                     </button>
                 </div>
-                <h5 class="fw-bold mb-2">Python for Data Analysis</h5>
-                <p class="text-secondary small mb-3">Master pandas, NumPy, and data visualization workflows for real-world datasets.</p>
-                <div class="d-flex flex-wrap gap-1 mb-4">
-                    <span class="skill-chip">Pandas</span>
-                    <span class="skill-chip">NumPy</span>
-                    <span class="skill-chip">Matplotlib</span>
+                <h5 class="fw-bold mb-1">{{ rec.title }}</h5>
+                <p class="text-primary small fw-semibold mb-2">{{ rec.subtitle }}</p>
+                <p class="text-secondary small mb-3">{{ rec.description }}</p>
+
+                <!-- Topics Preview -->
+                <div class="topics-list mb-3">
+                    <div class="small fw-bold text-dark mb-1"><i class="bi bi-list-ul text-primary me-1"></i>Included Topics ({{ rec.subjects_to_opt|length }})</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for subj in rec.subjects_to_opt %}
+                            <span class="skill-chip">{{ subj }}</span>
+                        {% endfor %}
+                    </div>
                 </div>
+
+                {% if analysis.top_recommendation and rec.db_id == analysis.top_recommendation.db_id %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted fw-semibold">Topic Progress</span>
+                        <span class="fw-bold text-primary">{{ completed_topics }}/{{ total_topics }} ({{ overall_topic_pct }}%)</span>
+                    </div>
+                    <div class="progress progress-modern" style="height: 6px;">
+                        <div class="progress-bar" style="width: {{ overall_topic_pct }}%;"></div>
+                    </div>
+                </div>
+                {% endif %}
             </div>
+
             <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-                <span class="text-muted small"><i class="bi bi-clock me-1"></i>3 Weeks</span>
-                <a href="{% url 'learning_path' %}" class="btn btn-gradient btn-sm">Open Course</a>
+                <span class="text-muted small"><i class="bi bi-clock me-1"></i>{{ rec.duration }}</span>
+                <button type="button"
+                        class="btn btn-gradient btn-sm"
+                        onclick="startAndOpenCourse('{{ rec.title|escapejs }}')">
+                    <i class="bi bi-play-fill me-1"></i>Start Course
+                </button>
             </div>
         </div>
     </div>
+    {% empty %}
+    <div class="col-12" id="emptySavedMsg">
+        <div class="empty-saved-box p-4 text-center">
+            <i class="bi bi-bookmark text-primary fs-3 mb-2 d-block"></i>
+            <h6 class="fw-bold mb-1">No bookmarked pathways yet</h6>
+            <p class="text-muted small mb-0">Click the bookmark icon on any AI-recommended track below to save it here.</p>
+        </div>
+    </div>
+    {% endfor %}
 </div>
 
-<!-- Recommended Electives -->
-<h5 class="fw-bold mb-3 animate-in delay-3"><i class="bi bi-stars text-primary me-2"></i>Recommended Electives for Data Scientists</h5>
+<!-- All AI-Matched Pathways to Bookmark or Start -->
+<h5 class="fw-bold mb-3 animate-in delay-3">
+    <i class="bi bi-stars text-primary me-2"></i>All AI-Ranked Pathways for {{ analysis.education_level }}
+</h5>
 <div class="row g-4 animate-in delay-3" id="electiveCoursesGrid">
-    <div class="col-md-6 col-lg-4 course-item" data-keywords="sql databases querying postgresql">
+    {% for rec in analysis.recommendations %}
+    <div class="col-md-6 col-lg-4 course-item" data-pathway-id="{{ rec.db_id }}" data-keywords="{{ rec.title|lower }} {{ rec.subtitle|lower }} {% for s in rec.subjects_to_opt %}{{ s|lower }} {% endfor %}">
         <div class="card catalog-card border-0 p-4 d-flex flex-column justify-content-between">
             <div>
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="badge rounded-pill" style="background: rgba(99, 102, 241, 0.12); color: var(--primary);">90% Match</span>
-                    <button class="btn btn-sm btn-light text-secondary rounded-circle" title="Save Course" onclick="saveElective(this, 'Advanced SQL & Data Warehousing')">
-                        <i class="bi bi-bookmark"></i>
+                    <span class="badge rounded-pill" style="background: rgba(99, 102, 241, 0.12); color: var(--primary);">
+                        #{{ rec.step }} · {{ rec.match_score }}% Match
+                    </span>
+                    <button class="btn btn-sm btn-light {% if rec.is_saved %}text-primary{% else %}text-secondary{% endif %} rounded-circle bookmark-btn"
+                            title="{% if rec.is_saved %}Remove Bookmark{% else %}Save Pathway{% endif %}"
+                            onclick="toggleSavePathway({{ rec.db_id }}, this, '{{ rec.title|escapejs }}')">
+                        <i class="bi {% if rec.is_saved %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}"></i>
                     </button>
                 </div>
-                <h5 class="fw-bold mb-2">Advanced SQL &amp; Data Warehousing</h5>
-                <p class="text-secondary small mb-3">Write analytical window functions, optimize query plans, and model relational schemas.</p>
-                <div class="d-flex flex-wrap gap-1 mb-4">
-                    <span class="skill-chip">PostgreSQL</span>
-                    <span class="skill-chip">Window Functions</span>
-                </div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-                <span class="text-muted small"><i class="bi bi-clock me-1"></i>2 Weeks</span>
-                <button class="btn btn-outline-primary btn-sm rounded-3 fw-semibold" onclick="showToast('Added Advanced SQL to your electives queue!')">+ Add to Queue</button>
-            </div>
-        </div>
-    </div>
+                <h5 class="fw-bold mb-1">{{ rec.title }}</h5>
+                <p class="text-primary small fw-semibold mb-2">{{ rec.subtitle }}</p>
+                <p class="text-secondary small mb-3">{{ rec.description }}</p>
 
-    <div class="col-md-6 col-lg-4 course-item" data-keywords="nlp natural language processing transformers text">
-        <div class="card catalog-card border-0 p-4 d-flex flex-column justify-content-between">
-            <div>
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="badge rounded-pill" style="background: rgba(99, 102, 241, 0.12); color: var(--primary);">87% Match</span>
-                    <button class="btn btn-sm btn-light text-secondary rounded-circle" title="Save Course" onclick="saveElective(this, 'Applied Natural Language Processing')">
-                        <i class="bi bi-bookmark"></i>
-                    </button>
-                </div>
-                <h5 class="fw-bold mb-2">Applied Natural Language Processing</h5>
-                <p class="text-secondary small mb-3">Build text classification, TF-IDF vectorizers, and sentiment analysis pipelines in Python.</p>
-                <div class="d-flex flex-wrap gap-1 mb-4">
-                    <span class="skill-chip">TF-IDF</span>
-                    <span class="skill-chip">Tokenization</span>
-                    <span class="skill-chip">Embeddings</span>
+                <!-- Topics Preview -->
+                <div class="topics-list mb-4">
+                    <div class="small fw-bold text-dark mb-1"><i class="bi bi-list-ul text-primary me-1"></i>Included Topics ({{ rec.subjects_to_opt|length }})</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for subj in rec.subjects_to_opt %}
+                            <span class="skill-chip">{{ subj }}</span>
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
-            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-                <span class="text-muted small"><i class="bi bi-clock me-1"></i>4 Weeks</span>
-                <button class="btn btn-outline-primary btn-sm rounded-3 fw-semibold" onclick="showToast('Added Applied NLP to your electives queue!')">+ Add to Queue</button>
-            </div>
-        </div>
-    </div>
 
-    <div class="col-md-6 col-lg-4 course-item" data-keywords="git docker deployment mlops api">
-        <div class="card catalog-card border-0 p-4 d-flex flex-column justify-content-between">
-            <div>
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="badge rounded-pill" style="background: rgba(99, 102, 241, 0.12); color: var(--primary);">84% Match</span>
-                    <button class="btn btn-sm btn-light text-secondary rounded-circle" title="Save Course" onclick="saveElective(this, 'Deploying ML Models with Django & APIs')">
-                        <i class="bi bi-bookmark"></i>
+            <div class="d-flex justify-content-between align-items-center gap-2 pt-3 border-top">
+                <span class="text-muted small"><i class="bi bi-clock me-1"></i>{{ rec.duration }}</span>
+                <div class="d-flex gap-2">
+                    <button class="btn {% if rec.is_saved %}btn-outline-primary{% else %}btn-light{% endif %} btn-sm rounded-3 fw-semibold"
+                            onclick="toggleSavePathway({{ rec.db_id }}, this, '{{ rec.title|escapejs }}')">
+                        {% if rec.is_saved %}<i class="bi bi-bookmark-check-fill"></i>{% else %}<i class="bi bi-bookmark"></i>{% endif %}
+                    </button>
+                    <button type="button"
+                            class="btn btn-gradient btn-sm"
+                            onclick="startAndOpenCourse('{{ rec.title|escapejs }}')">
+                        <i class="bi bi-play-fill me-1"></i>Start
                     </button>
                 </div>
-                <h5 class="fw-bold mb-2">Deploying ML Models with Django &amp; APIs</h5>
-                <p class="text-secondary small mb-3">Serve trained Scikit-Learn models over REST endpoints and connect them to web dashboards.</p>
-                <div class="d-flex flex-wrap gap-1 mb-4">
-                    <span class="skill-chip">Django</span>
-                    <span class="skill-chip">REST APIs</span>
-                    <span class="skill-chip">Scikit-Learn</span>
-                </div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-                <span class="text-muted small"><i class="bi bi-clock me-1"></i>3 Weeks</span>
-                <button class="btn btn-outline-primary btn-sm rounded-3 fw-semibold" onclick="showToast('Added Deploying ML Models to your electives queue!')">+ Add to Queue</button>
             </div>
         </div>
     </div>
+    {% endfor %}
 </div>
 {% endblock %}
 
@@ -151,24 +185,68 @@
     function filterCatalog() {
         const query = document.getElementById('courseSearchInput').value.toLowerCase();
         document.querySelectorAll('.course-item').forEach(card => {
-            const text = (card.innerText + ' ' + card.dataset.keywords).toLowerCase();
+            const text = (card.innerText + ' ' + (card.dataset.keywords || '')).toLowerCase();
             card.style.display = text.includes(query) ? 'block' : 'none';
         });
     }
 
-    function removeSavedCard(btn, title) {
-        const col = btn.closest('.course-item');
-        col.remove();
-        document.getElementById('savedCountBadge').textContent = document.querySelectorAll('#savedCoursesGrid .course-item').length;
-        showToast(`Removed "${title}" from saved courses.`);
-    }
+    function startAndOpenCourse(subjectName) {
+    fetch("{% url 'start_course' %}", {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ subject_name: subjectName })
+    })
+    .then(async r => {
+        if (!r.ok) {
+            const text = await r.text();
+            throw new Error(`HTTP ${r.status}: ${text.slice(0, 120)}`);
+        }
+        return r.json();
+    })
+    .then(data => {
+        if (data.ok) {
+            window.location.href = "{% url 'learning_path' %}";
+        } else {
+            alert(data.error || 'Could not start course.');
+        }
+    })
+    .catch(err => {
+        console.error('Start course failed:', err);
+        alert('Could not start course. Check console for details.');
+    });
+}
 
-    function saveElective(btn, title) {
-        const icon = btn.querySelector('i');
-        const saved = icon.classList.toggle('bi-bookmark-fill');
-        icon.classList.toggle('bi-bookmark', !saved);
-        btn.classList.toggle('text-primary', saved);
-        showToast(saved ? `Bookmarked "${title}"!` : `Removed "${title}" from bookmarks.`);
+    function toggleSavePathway(pathwayId, btn, title) {
+        fetch(`/api/toggle-save/${pathwayId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (!data.ok) return;
+
+            const badge = document.getElementById('savedCountBadge');
+            if (badge) badge.textContent = data.saved_count;
+
+            const headerCount = document.getElementById('savedHeaderCount');
+            if (headerCount) headerCount.textContent = data.saved_count;
+
+            if (typeof showToast === 'function') {
+                showToast(data.is_saved ? `Saved "${title}" to your bookmarks!` : `Removed "${title}" from bookmarks.`);
+            }
+
+            setTimeout(() => window.location.reload(), 250);
+        })
+        .catch(() => {
+            if (typeof showToast === 'function') {
+                showToast('Could not update bookmark. Please try again.');
+            }
+        });
     }
 </script>
 {% endblock %}

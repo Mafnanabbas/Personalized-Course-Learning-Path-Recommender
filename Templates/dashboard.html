@@ -197,9 +197,9 @@
             <div class="card-body p-3">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="stat-value mb-1">{{ analysis.readiness_score }}%</p>
-                        <p class="stat-label mb-0">Academic Readiness</p>
-                        <span class="stat-trend text-muted">Avg across scored subjects</span>
+                        <p class="stat-value mb-1">{{ overall_topic_pct }}%</p>
+                        <p class="stat-label mb-0">Path Progress</p>
+                        <span class="stat-trend text-muted">{{ completed_topics }}/{{ total_topics }} Topics Done</span>
                     </div>
                     <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
                 </div>
@@ -211,11 +211,11 @@
             <div class="card-body p-3">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="stat-value mb-1">{{ analysis.recommendations|length }}</p>
-                        <p class="stat-label mb-0">Matched Pathways</p>
-                        <span class="stat-trend text-primary">{{ analysis.education_level }} Level Tracks</span>
+                        <p class="stat-value mb-1">{{ saved_count }}</p>
+                        <p class="stat-label mb-0">Saved Pathways</p>
+                        <span class="stat-trend text-primary">{{ analysis.recommendations|length }} Total Tracks</span>
                     </div>
-                    <div class="stat-icon"><i class="bi bi-layers-fill"></i></div>
+                    <div class="stat-icon"><i class="bi bi-bookmark-fill"></i></div>
                 </div>
             </div>
         </div>
@@ -225,9 +225,9 @@
             <div class="card-body p-3">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="stat-value mb-1">{{ analysis.strengths|length }}</p>
-                        <p class="stat-label mb-0">Strong Subjects</p>
-                        <span class="stat-trend text-success"><i class="bi bi-graph-up-arrow"></i> Scoring 80%+</span>
+                        <p class="stat-value mb-1">{{ analysis.readiness_score }}%</p>
+                        <p class="stat-label mb-0">Academic Readiness</p>
+                        <span class="stat-trend text-success"><i class="bi bi-graph-up-arrow"></i> {{ analysis.strengths|length }} Strong Subjects</span>
                     </div>
                     <div class="stat-icon"><i class="bi bi-award-fill"></i></div>
                 </div>
@@ -238,7 +238,7 @@
 
 <!-- Main Dashboard Split -->
 <div class="row">
-    <!-- Left Column: #1 AI Recommended Field / Stream / Electives -->
+    <!-- Left Column: #1 AI Recommended Pathway + All Currently Running Courses -->
     <div class="col-lg-8 mb-4 animate-in delay-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h4 class="fw-bold mb-0" style="font-size: 1.15rem;">Top AI-Recommended Pathway</h4>
@@ -247,6 +247,7 @@
             </a>
         </div>
 
+        {% if analysis.top_recommendation %}
         <div class="card border-0 mb-4 course-card">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
@@ -274,26 +275,69 @@
                     {% endfor %}
                 </div>
 
+                <!-- Live Synced Topic-Wise Progress Bar -->
                 <div>
                     <div class="d-flex justify-content-between small mb-2">
-                        <span class="fw-semibold" style="color: var(--text-secondary); font-size: 0.78rem;">Academic Readiness Score</span>
-                        <span class="fw-bold" style="color: var(--primary); font-size: 0.78rem;">{{ analysis.readiness_score }}%</span>
+                        <span class="fw-semibold" style="color: var(--text-secondary); font-size: 0.78rem;">Topic-Wise Completion Progress</span>
+                        <span class="fw-bold" style="color: var(--primary); font-size: 0.78rem;">
+                            {{ completed_topics }}/{{ total_topics }} Topics ({{ overall_topic_pct }}%)
+                        </span>
                     </div>
                     <div class="progress progress-modern">
-                        <div class="progress-bar" role="progressbar" style="width: {{ analysis.readiness_score }}%"></div>
+                        <div class="progress-bar" role="progressbar" style="width: {{ overall_topic_pct }}%"></div>
                     </div>
                 </div>
 
                 <div class="mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <a href="{% url 'learning_path' %}" class="btn btn-outline-secondary btn-sm rounded-3 px-3 fw-semibold">
-                        View All Ranked Options
-                    </a>
-                    <a href="{% url 'profile_settings' %}" class="btn btn-gradient">
-                        Edit Marks &amp; Interests <i class="bi bi-arrow-right ms-1"></i>
+                    <button type="button"
+                            class="btn {% if analysis.top_recommendation.is_saved %}btn-primary{% else %}btn-outline-primary{% endif %} btn-sm rounded-3 px-3 fw-semibold"
+                            onclick="toggleSaveDashboard({{ analysis.top_recommendation.db_id }}, this)">
+                        <i class="bi {% if analysis.top_recommendation.is_saved %}bi-bookmark-fill{% else %}bi-bookmark{% endif %} me-1"></i>
+                        <span>{% if analysis.top_recommendation.is_saved %}Saved{% else %}Save Pathway{% endif %}</span>
+                    </button>
+                    <a href="{% url 'learning_path' %}" class="btn btn-gradient">
+                        Continue Learning Path <i class="bi bi-arrow-right ms-1"></i>
                     </a>
                 </div>
             </div>
         </div>
+        {% endif %}
+
+        <!-- All Currently Running Courses (Multi-Course Live Progress) -->
+        {% if running_courses %}
+        <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+            <h5 class="fw-bold mb-0" style="font-size: 1.05rem;">
+                <i class="bi bi-play-circle-fill text-primary me-2"></i>Currently Running Courses ({{ running_courses|length }})
+            </h5>
+            <a href="{% url 'learning_path' %}" class="text-decoration-none fw-semibold small" style="color: var(--primary);">
+                Manage All <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-3">
+            {% for course in running_courses %}
+            <div class="col-md-6">
+                <div class="card border-0 course-card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge badge-in-progress">Running</span>
+                        <span class="small fw-bold text-primary">
+                            {{ course.completed_topics }}/{{ course.total_topics }} Topics ({{ course.progress_pct }}%)
+                        </span>
+                    </div>
+                    <h6 class="fw-bold mb-1">{{ course.title }}</h6>
+                    <p class="text-muted small mb-2">{{ course.subtitle }}</p>
+                    <div class="progress progress-modern mb-3" style="height: 6px;">
+                        <div class="progress-bar" role="progressbar" style="width: {{ course.progress_pct }}%;"></div>
+                    </div>
+                    <div class="mt-auto">
+                        <a href="{% url 'learning_path' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                            Continue <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
     </div>
 
     <!-- Right Column: Live Profile & Subject Score Analysis -->
@@ -328,7 +372,7 @@
                 </div>
 
                 <div class="insight-box mt-3">
-                    <i class="bi bi-lightbulb-fill me-1"></i> Ranked via <strong>Scikit-Learn (TF-IDF + Cosine Similarity + KNN)</strong> using your <strong>{{ analysis.education_level }}</strong> subject percentages and stated interests.
+                    <i class="bi bi-lightbulb-fill me-1"></i> Ranked via <strong>Scikit-Learn (TF-IDF + Cosine Similarity + KNN)</strong> using your <strong>{{ analysis.education_level }}</strong> subject percentages, current degree, and stated interests.
                 </div>
             </div>
         </div>
@@ -346,5 +390,33 @@
             window.location.reload();
         }, 500);
     });
+
+    function toggleSaveDashboard(pathwayId, btn) {
+        fetch(`/api/toggle-save/${pathwayId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (!data.ok) return;
+            const icon = btn.querySelector('i');
+            const label = btn.querySelector('span');
+            if (data.is_saved) {
+                btn.classList.remove('btn-outline-primary');
+                btn.classList.add('btn-primary');
+                icon.className = 'bi bi-bookmark-fill me-1';
+                label.textContent = 'Saved';
+            } else {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-outline-primary');
+                icon.className = 'bi bi-bookmark me-1';
+                label.textContent = 'Save Pathway';
+            }
+            const badge = document.getElementById('savedCountBadge');
+            if (badge) badge.textContent = data.saved_count;
+        });
+    }
 </script>
 {% endblock %}

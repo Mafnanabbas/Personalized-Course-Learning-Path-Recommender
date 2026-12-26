@@ -31,6 +31,13 @@ urlpatterns = [
     path('dashboard/settings/', views.profile_settings, name='profile_settings'),
     path('dashboard/learning-path/add-record/', views.add_academic_record, name='add_academic_record'),
     path('api/toggle-topic/<int:topic_id>/', views.toggle_topic_progress, name='toggle_topic_progress'),
+    path('api/toggle-save/<int:pathway_id>/', views.toggle_save_pathway, name='toggle_save_pathway'),
+    path('dashboard/settings/record/<int:record_id>/update/', views.update_academic_record, name='update_academic_record'),
+    path('dashboard/settings/record/<int:record_id>/delete/', views.delete_academic_record, name='delete_academic_record'),
+    path('api/complete-subject/', views.complete_subject, name='complete_subject'),
+    path('api/start-course/', views.start_course, name='start_course'),
+    path('api/toggle-topic-progress/', views.toggle_topic_progress, name='toggle_topic_progress'),
+    path('api/dismiss-subject/', views.dismiss_subject, name='dismiss_subject'),
    path(
     'password-reset/',
     auth_views.PasswordResetView.as_view(

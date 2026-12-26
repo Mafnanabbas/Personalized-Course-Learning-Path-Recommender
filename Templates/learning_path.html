@@ -4,62 +4,12 @@
 
 {% block extra_css %}
 <style>
-    .journey-card {
-        background: var(--surface);
-        backdrop-filter: blur(20px);
-        border: 1px solid rgba(255, 255, 255, 0.75);
-        border-radius: 16px;
-        transition: all 0.25s ease;
-    }
-    .journey-card:hover {
-        background: var(--surface-hover);
-        box-shadow: 0 10px 28px rgba(15, 10, 42, 0.06);
-    }
-    .stage-past { border-top: 4px solid #10b981; }
-    .stage-present { border-top: 4px solid var(--primary); }
-    .stage-future { border-top: 4px solid #06b6d4; }
-
-    .path-timeline {
-        position: relative;
-        padding-left: 2.25rem;
-    }
-    .path-timeline::before {
-        content: '';
-        position: absolute;
-        left: 11px;
-        top: 24px;
-        bottom: 24px;
-        width: 2px;
-        background: linear-gradient(180deg, var(--primary) 0%, rgba(148, 163, 184, 0.35) 100%);
-    }
-    .timeline-node {
-        position: relative;
-    }
-    .timeline-dot {
-        position: absolute;
-        left: -2.25rem;
-        top: 1.65rem;
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        background: white;
-        border: 3px solid var(--primary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 2;
-        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
-    }
-    .timeline-dot.active-pulse::after {
-        content: '';
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--primary);
-    }
-    .timeline-dot.locked-dot {
-        border-color: #94a3b8;
-        box-shadow: none;
+    .degree-banner {
+        background: var(--gradient-hero);
+        border-radius: 18px;
+        color: white;
+        padding: 1.5rem 1.75rem;
+        box-shadow: 0 12px 30px rgba(99, 102, 241, 0.22);
     }
     .roadmap-card {
         background: var(--surface);
@@ -69,12 +19,31 @@
         border-radius: 16px;
         transition: all 0.3s;
     }
-    .roadmap-card.alt-card {
-        border-left-color: #06b6d4;
+    .roadmap-card.past-card {
+        border-left-color: #10b981;
     }
     .roadmap-card:hover {
         background: var(--surface-hover);
         box-shadow: 0 12px 30px rgba(15, 10, 42, 0.06);
+    }
+    .topic-check-item {
+        background: rgba(248, 250, 252, 0.9);
+        border: 1px solid rgba(99, 102, 241, 0.14);
+        border-radius: 10px;
+        padding: 0.65rem 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .topic-check-item:hover {
+        border-color: var(--primary);
+        background: white;
+    }
+    .topic-check-item.completed span {
+        text-decoration: line-through;
+        color: #64748b;
     }
     .filter-pill {
         border-radius: 50px;
@@ -91,24 +60,6 @@
         color: white;
         border-color: var(--primary);
     }
-    .topic-box {
-        background: rgba(255, 255, 255, 0.85);
-        border: 1px solid rgba(99, 102, 241, 0.14);
-        border-radius: 12px;
-        padding: 1rem;
-    }
-    .topic-item label {
-        cursor: pointer;
-        transition: color 0.2s;
-    }
-    .topic-item input:checked + label {
-        text-decoration: line-through;
-        color: #94a3b8;
-    }
-    @media (max-width: 767.98px) {
-        .path-timeline { padding-left: 0; }
-        .path-timeline::before, .timeline-dot { display: none; }
-    }
 </style>
 {% endblock %}
 
@@ -118,231 +69,357 @@
     <div>
         <h1 class="h2 fw-bold mb-1">Personalized Learning Path</h1>
         <p class="text-muted small mb-0">
-            Current Track: <strong class="text-primary">{{ profile.education_level|default:"FSc" }}</strong>
-            {% if analysis.top_recommendation %}
-                · Top Match: <strong>{{ analysis.top_recommendation.title }}</strong> ({{ analysis.top_recommendation.match_score }}%)
-            {% endif %}
+            Active Track: <strong class="text-primary">{{ analysis.education_level }}</strong>
+            {% if analysis.top_recommendation %} · Top Match: <strong>{{ analysis.top_recommendation.title }} ({{ analysis.top_recommendation.match_score }}%)</strong>{% endif %}
         </p>
     </div>
     <div class="d-flex gap-2 mt-2 mt-md-0" id="pathFilterGroup">
-        <button class="filter-pill active" onclick="filterSteps('all', this)">All Tracks ({{ analysis.recommendations|length }})</button>
+        <button class="filter-pill active" onclick="filterSteps('all', this)">All Courses ({{ analysis.recommendations|length }})</button>
         <button class="filter-pill" onclick="filterSteps('top', this)">Top Match (1)</button>
         <button class="filter-pill" onclick="filterSteps('alt', this)">Alternatives</button>
     </div>
 </div>
 
-<!-- 1. FULL ACADEMIC JOURNEY: PAST -> PRESENT -> FUTURE -->
-<div class="row g-4 mb-4 animate-in delay-2">
-    <!-- PAST -->
-    <div class="col-lg-4">
-        <div class="journey-card stage-past p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-                <h6 class="fw-bold mb-0"><i class="bi bi-clock-history text-success me-2"></i>Past (Completed)</h6>
-                <span class="badge bg-success-subtle text-success rounded-pill">{{ past_records|length }}</span>
-            </div>
-            <p class="text-muted small mb-3">Completed Matric, FSc &amp; previous subjects</p>
-            <ul class="list-group list-group-flush">
-                {% for rec in past_records %}
-                <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0 py-2">
-                    <div>
-                        <span class="badge bg-light text-dark border me-1" style="font-size:0.7rem;">{{ rec.stage }}</span>
-                        <span class="fw-semibold small">{{ rec.subject_or_course }}</span>
-                    </div>
-                    <span class="badge bg-success-subtle text-success">{{ rec.score|default:"—" }}%</span>
-                </li>
-                {% empty %}
-                <li class="list-group-item bg-transparent text-muted small px-0">No past records added yet. Use the form below to log your history.</li>
-                {% endfor %}
-            </ul>
+<!-- 1. Your Current University Degree -->
+<div class="degree-banner mb-4 animate-in delay-2">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <span class="badge bg-white text-primary rounded-pill px-3 py-1 mb-2 fw-bold">
+                <i class="bi bi-mortarboard-fill me-1"></i> Your Current Degree / Program
+            </span>
+            <h3 class="fw-bold mb-1">
+                {% if present_records %}
+                    {{ present_records.0.subject_or_course }}
+                {% else %}
+                    {{ analysis.education_level }} Student
+                {% endif %}
+            </h3>
+            <p class="mb-0 small opacity-75">
+                Track completed subjects, active courses with live progress bars, and AI-recommended electives within this degree.
+            </p>
         </div>
-    </div>
-
-    <!-- PRESENT -->
-    <div class="col-lg-4">
-        <div class="journey-card stage-present p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-                <h6 class="fw-bold mb-0"><i class="bi bi-lightning-charge-fill text-primary me-2"></i>Present (Current)</h6>
-                <span class="badge bg-primary-subtle text-primary rounded-pill">{{ present_records|length }}</span>
-            </div>
-            <p class="text-muted small mb-3">Currently studying ({{ profile.education_level|default:"FSc" }})</p>
-            <ul class="list-group list-group-flush">
-                {% for rec in present_records %}
-                <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0 py-2">
-                    <div>
-                        <span class="badge bg-primary-subtle text-primary me-1" style="font-size:0.7rem;">{{ rec.stage }}</span>
-                        <span class="fw-semibold small">{{ rec.subject_or_course }}</span>
-                    </div>
-                    <span class="badge bg-primary text-white">In Progress</span>
-                </li>
-                {% empty %}
-                <li class="list-group-item bg-transparent text-muted small px-0">No active courses added yet. Add your current subjects below.</li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-
-    <!-- FUTURE -->
-    <div class="col-lg-4">
-        <div class="journey-card stage-future p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-                <h6 class="fw-bold mb-0"><i class="bi bi-stars text-info me-2"></i>Future (AI Predicted)</h6>
-                <span class="badge bg-info-subtle text-info rounded-pill">Top 3</span>
-            </div>
-            <p class="text-muted small mb-3">Next recommended tracks from your history</p>
-            {% for rec in analysis.recommendations|slice:":3" %}
-            <div class="p-2 px-3 mb-2 rounded-3 bg-white border d-flex justify-content-between align-items-center">
-                <div>
-                    <div class="fw-bold small">{{ rec.title }}</div>
-                    <div class="text-muted" style="font-size: 0.72rem;">{{ rec.duration }}</div>
-                </div>
-                <span class="badge bg-info-subtle text-info fw-bold">{{ rec.match_score }}%</span>
-            </div>
-            {% empty %}
-            <p class="text-muted small mb-0">No recommendations available yet.</p>
-            {% endfor %}
-        </div>
+        <a href="{% url 'profile_settings' %}" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold text-primary">
+            <i class="bi bi-pencil-square me-1"></i> Edit Degree &amp; Subject Marks
+        </a>
     </div>
 </div>
 
-<!-- 2. QUICK ADD FORM FOR TIMELINE -->
-<div class="journey-card p-4 mb-5 animate-in delay-2">
-    <h6 class="fw-bold mb-3"><i class="bi bi-plus-circle text-primary me-2"></i>Add Subject / Course to Your Academic Timeline</h6>
-    <form method="POST" action="{% url 'add_academic_record' %}" class="row g-2 align-items-end">
-        {% csrf_token %}
-        <div class="col-md-2">
-            <label class="form-label small fw-semibold mb-1">Stage</label>
-            <select name="stage" class="form-select form-select-sm">
-                <option value="Matric">Matric</option>
-                <option value="FSc">FSc / Inter</option>
-                <option value="University">University</option>
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label small fw-semibold mb-1">Status</label>
-            <select name="status" class="form-select form-select-sm">
-                <option value="past">Past (Completed)</option>
-                <option value="present">Present (Studying)</option>
-            </select>
-        </div>
-        <div class="col-md-4">
-            <label class="form-label small fw-semibold mb-1">Subject / Course Name</label>
-            <input type="text" name="subject_or_course" class="form-control form-control-sm" placeholder="e.g., Mathematics, Physics, OOP" required>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label small fw-semibold mb-1">Score (%)</label>
-            <input type="number" name="score" min="0" max="100" step="0.5" class="form-control form-control-sm" placeholder="e.g., 88">
-        </div>
-        <div class="col-md-2">
-            <button type="submit" class="btn btn-gradient btn-sm w-100">+ Add to Track</button>
-        </div>
-    </form>
-</div>
-
-<!-- 3. TOPIC-WISE PROGRESS TRACKER -->
-{% if analysis.top_recommendation and course_topics_grouped %}
-<div class="journey-card p-4 mb-5 animate-in delay-2">
+<!-- 2. Past Path (Completed Subjects & Final Scores) -->
+<div class="card border-0 roadmap-card past-card p-4 mb-4 animate-in delay-2">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div>
-            <h5 class="fw-bold mb-0"><i class="bi bi-check2-square text-primary me-2"></i>Topic-Wise Progress: {{ analysis.top_recommendation.title }}</h5>
-            <small class="text-muted">Check off each topic as you master it — progress is saved live to Supabase</small>
+            <h5 class="fw-bold mb-0"><i class="bi bi-check-circle-fill text-success me-2"></i>Past Path (Completed Subjects)</h5>
+            <p class="text-muted small mb-0">Subjects you have already covered with their final recorded scores.</p>
         </div>
-        <span class="badge rounded-pill px-3 py-2 text-white" id="topicPctBadge" style="background: var(--primary);">
-            {{ completed_topics }}/{{ total_topics }} ({{ overall_topic_pct }}%)
+        <span class="badge rounded-pill bg-success bg-opacity-10 text-success px-3 py-2 fw-semibold">
+            {{ past_records|length }} Completed
         </span>
     </div>
-    <div class="progress progress-modern mb-4" style="height: 10px;">
-        <div class="progress-bar" id="topicProgressBar" style="width: {{ overall_topic_pct }}%;"></div>
+
+    {% if past_records %}
+        <div class="row g-3">
+            {% for rec in past_records %}
+            <div class="col-md-6 col-lg-4">
+                <div class="p-3 rounded-3 h-100" style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2);">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge rounded-pill bg-success bg-opacity-10 text-success small">{{ rec.stage }}</span>
+                        <span class="fw-bold text-success small">
+                            {% if rec.score is not None %}{{ rec.score }}%{% else %}Done{% endif %}
+                        </span>
+                    </div>
+                    <div class="fw-bold text-dark small mt-1">{{ rec.subject_or_course }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted small mb-0">No completed subjects recorded yet. Finish all topics in a course below or add past records in Profile Settings.</p>
+    {% endif %}
+</div>
+
+<!-- 3. Currently Running Courses (Every course gets its own persistent subjects, tickboxes & Complete button) -->
+<div class="d-flex justify-content-between align-items-center mb-3 animate-in delay-2">
+    <h5 class="fw-bold mb-0">
+        <i class="bi bi-play-circle-fill text-primary me-2"></i>Currently Running Courses ({{ running_courses|length }})
+    </h5>
+</div>
+
+{% for course in running_courses %}
+<div class="card border-0 roadmap-card p-4 mb-4 animate-in delay-2">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div>
+            <span class="badge rounded-pill mb-2" style="background: var(--primary);">Currently Running</span>
+            <h4 class="fw-bold mb-1">{{ course.title }}</h4>
+            <p class="text-primary small fw-semibold mb-0">{{ course.subtitle }} · {{ course.duration }}</p>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button type="button"
+                    class="btn btn-sm btn-success rounded-pill px-3"
+                    onclick="openCompleteModal('{{ course.title|escapejs }}')">
+                <i class="bi bi-check2-circle me-1"></i> Move to Past Path
+            </button>
+            <button type="button"
+                    class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                    onclick="dismissSubject('{{ course.title|escapejs }}')"
+                    title="Dismiss this running course">
+                <i class="bi bi-x-circle me-1"></i> Dismiss
+            </button>
+        </div>
     </div>
 
+    <!-- Always render THIS course's own persistent subjects & tickboxes -->
+    <h6 class="fw-bold mb-3"><i class="bi bi-list-check text-primary me-2"></i>Subjects in This Course</h6>
     <div class="row g-3">
-        {% for subject, topics in course_topics_grouped.items %}
-        <div class="col-md-6">
-            <div class="topic-box h-100">
-                <h6 class="fw-bold text-primary mb-2">{{ subject }}</h6>
-                {% for t in topics %}
-                <div class="form-check topic-item mb-2">
-                    <input class="form-check-input" type="checkbox" id="topic-{{ t.id }}"
-                           {% if t.is_completed %}checked{% endif %}
-                           onchange="toggleTopic({{ t.id }})">
-                    <label class="form-check-label small" for="topic-{{ t.id }}">{{ t.title }}</label>
+        {% for subj in course.subjects_to_opt %}
+        <div class="col-md-6 subject-card" data-subject="{{ subj }}">
+            <div class="p-3 rounded-3 h-100" style="background: rgba(99, 102, 241, 0.04); border: 1px solid rgba(99, 102, 241, 0.12);">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="fw-bold small text-primary">{{ subj }}</div>
+                    <span class="badge bg-primary bg-opacity-10 text-primary subject-pct-badge">0%</span>
                 </div>
-                {% endfor %}
+                <div class="progress mb-3" style="height: 6px;">
+                    <div class="progress-bar subject-progress-bar" style="width: 0%;"></div>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    {% with k1=course.title|add:"::"|add:subj|add:"::1" k2=course.title|add:"::"|add:subj|add:"::2" k3=course.title|add:"::"|add:subj|add:"::3" %}
+                    <label class="topic-check-item {% if k1 in checked_topics %}completed{% endif %}">
+                        <input class="form-check-input mt-0 subject-topic-cb" type="checkbox"
+                               {% if k1 in checked_topics %}checked{% endif %}
+                               onchange="toggleTopicKey('{{ k1|escapejs }}', this)">
+                        <span class="small">Introduction to {{ subj }}</span>
+                    </label>
+                    <label class="topic-check-item {% if k2 in checked_topics %}completed{% endif %}">
+                        <input class="form-check-input mt-0 subject-topic-cb" type="checkbox"
+                               {% if k2 in checked_topics %}checked{% endif %}
+                               onchange="toggleTopicKey('{{ k2|escapejs }}', this)">
+                        <span class="small">Core Concepts of {{ subj }}</span>
+                    </label>
+                    <label class="topic-check-item {% if k3 in checked_topics %}completed{% endif %}">
+                        <input class="form-check-input mt-0 subject-topic-cb" type="checkbox"
+                               {% if k3 in checked_topics %}checked{% endif %}
+                               onchange="toggleTopicKey('{{ k3|escapejs }}', this)">
+                        <span class="small">Applied {{ subj }} Practice</span>
+                    </label>
+                    {% endwith %}
+                </div>
             </div>
         </div>
         {% endfor %}
     </div>
 </div>
-{% endif %}
+{% empty %}
+<div class="card border-0 roadmap-card p-4 mb-4">
+    <p class="text-muted small mb-0">No active courses right now. Click <strong>Start</strong> on any suggestion below to begin.</p>
+</div>
+{% endfor %}
 
-<!-- 4. FULL AI-RANKED SEQUENTIAL ROADMAP -->
-<h5 class="fw-bold mb-3"><i class="bi bi-map-fill text-primary me-2"></i>All Ranked Pathways for {{ profile.education_level|default:"FSc" }}</h5>
-<div class="path-timeline animate-in delay-2">
+<!-- 4. All Suggested Courses / Electives Within Your Degree -->
+<h5 class="fw-bold mb-3 animate-in delay-3">
+    <i class="bi bi-layers-fill text-primary me-2"></i>New Suggested Courses &amp; Electives Within Your Degree
+</h5>
+<div class="row g-4 animate-in delay-3">
     {% for rec in analysis.recommendations %}
-    <div class="timeline-node step-item" data-status="{% if rec.step == 1 %}top{% else %}alt{% endif %}">
-        <div class="timeline-dot {% if rec.step == 1 %}active-pulse{% else %}locked-dot{% endif %}"></div>
-        <div class="card border-0 mb-4 roadmap-card {% if rec.step > 1 %}alt-card{% endif %}">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                    <div class="d-flex align-items-center gap-2">
-                        {% if rec.step == 1 %}
-                            <span class="badge rounded-pill" style="background: var(--primary);">Step 1 · Top Recommendation</span>
-                        {% else %}
-                            <span class="badge rounded-pill bg-info-subtle text-info">Step {{ rec.step }} · {{ rec.status }}</span>
-                        {% endif %}
-                        <span class="badge rounded-pill" style="background: rgba(16, 185, 129, 0.12); color: #059669;">{{ rec.match_score }}% Match</span>
-                    </div>
-                    <span class="text-muted small fw-semibold"><i class="bi bi-calendar-week me-1"></i> {{ rec.duration }} · {{ rec.difficulty }}</span>
+    <div class="col-md-6 step-item" data-type="{% if rec.step == 1 %}top{% else %}alt{% endif %}">
+        <div class="card border-0 roadmap-card h-100 p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <span class="badge rounded-pill {% if rec.step == 1 %}bg-primary{% else %}bg-secondary bg-opacity-25 text-dark{% endif %}">
+                    Step {{ rec.step }} · {{ rec.status }}
+                </span>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge rounded-pill" style="background: rgba(16, 185, 129, 0.12); color: #059669;">
+                        {{ rec.match_score }}% Match
+                    </span>
+                    <button type="button"
+                            class="btn btn-sm btn-primary rounded-pill px-2 py-0"
+                            onclick="startCourse('{{ rec.title|escapejs }}')"
+                            title="Add to Currently Running">
+                        <i class="bi bi-plus-lg"></i> Start
+                    </button>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0"
+                            onclick="dismissSubject('{{ rec.title|escapejs }}')"
+                            title="Dismiss this suggestion">
+                        <i class="bi bi-x-lg"></i> Dismiss
+                    </button>
                 </div>
-
-                <h4 class="fw-bold mt-2 mb-1">{{ rec.title }}</h4>
-                <p class="text-primary small fw-semibold mb-2">{{ rec.subtitle }}</p>
-                <p class="text-secondary small mb-3" style="line-height: 1.65;">{{ rec.description }}</p>
-
-                <div class="d-flex flex-wrap gap-2">
-                    {% for subj in rec.subjects_to_opt %}
-                        <span class="skill-chip">{{ subj }}</span>
-                    {% endfor %}
-                </div>
+            </div>
+            <h5 class="fw-bold mt-1 mb-1">{{ rec.title }}</h5>
+            <p class="text-primary small fw-semibold mb-2">{{ rec.subtitle }}</p>
+            <p class="text-secondary small mb-3">{{ rec.description }}</p>
+            <div class="d-flex flex-wrap gap-1 mt-auto">
+                {% for subj in rec.subjects_to_opt %}
+                    <span class="skill-chip">{{ subj }}</span>
+                {% endfor %}
             </div>
         </div>
     </div>
-    {% empty %}
-    <div class="journey-card p-4 text-center text-muted">
-        No pathways found in database. Run <code>python manage.py seed_pathways</code> to populate Supabase.
-    </div>
     {% endfor %}
+</div>
+
+<!-- Final Score Modal -->
+<div class="modal fade" id="finalScoreModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-primary">
+                    <i class="bi bi-trophy-fill text-warning me-2"></i>Subject Completed!
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-secondary small mb-3">
+                    You covered <strong>100%</strong> of the topics in <strong id="modalSubjectName"></strong>.
+                    Enter your final score to move it into your <strong>Past Path</strong> and update your AI roadmap.
+                </p>
+                <label for="finalScoreInput" class="form-label small fw-semibold">Final Score (%)</label>
+                <input type="number" min="0" max="100" step="0.1" id="finalScoreInput"
+                       class="form-control" placeholder="e.g., 87.5" required>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Later</button>
+                <button type="button" class="btn btn-gradient rounded-pill px-4" onclick="submitFinalScore()">
+                    <i class="bi bi-check2-circle me-1"></i> Save to Past Path
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    function filterSteps(status, btn) {
+    let completedSubjectPending = null;
+    const scoreModal = new bootstrap.Modal(document.getElementById('finalScoreModal'));
+
+    function filterSteps(type, btn) {
         document.querySelectorAll('#pathFilterGroup .filter-pill').forEach(p => p.classList.remove('active'));
         btn.classList.add('active');
-
         document.querySelectorAll('.step-item').forEach(item => {
-            if (status === 'all' || item.dataset.status === status) {
-                item.style.display = 'block';
-            } else {
-                item.style.display = 'none';
-            }
+            item.style.display = (type === 'all' || item.dataset.type === type) ? 'block' : 'none';
         });
     }
 
-    function toggleTopic(topicId) {
-        fetch(`/api/toggle-topic/${topicId}/`, {
+    function openCompleteModal(subjectName) {
+        completedSubjectPending = subjectName;
+        document.getElementById('modalSubjectName').textContent = subjectName;
+        document.getElementById('finalScoreInput').value = '';
+        scoreModal.show();
+    }
+
+    function updateSubjectProgress(card, triggerModal = false) {
+        const checkboxes = card.querySelectorAll('.subject-topic-cb');
+        const checked = card.querySelectorAll('.subject-topic-cb:checked').length;
+        const total = checkboxes.length;
+        const pct = total === 0 ? 0 : Math.round((checked / total) * 100);
+
+        card.querySelector('.subject-progress-bar').style.width = pct + '%';
+        card.querySelector('.subject-pct-badge').textContent = pct + '%';
+
+        if (triggerModal && total > 0 && pct === 100) {
+            openCompleteModal(card.dataset.subject);
+        }
+    }
+
+    function toggleTopicKey(topicKey, checkbox) {
+        const label = checkbox.closest('.topic-check-item');
+        const card = checkbox.closest('.subject-card');
+        label.classList.toggle('completed', checkbox.checked);
+        updateSubjectProgress(card, checkbox.checked);
+
+        fetch("{% url 'toggle_topic_progress' %}", {
             method: 'POST',
             headers: {
-                'X-CSRFToken': '{{ csrf_token }}'
-            }
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                topic_key: topicKey,
+                is_checked: checkbox.checked
+            })
+        })
+        .catch(err => console.error('Failed to save topic progress:', err));
+    }
+
+    function submitFinalScore() {
+        const score = document.getElementById('finalScoreInput').value.trim();
+        if (score === '' || Number(score) < 0 || Number(score) > 100) {
+            alert('Please enter a valid final score between 0 and 100.');
+            return;
+        }
+
+        fetch('/api/complete-subject/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                subject_name: completedSubjectPending,
+                score: score
+            })
         })
         .then(r => r.json())
         .then(data => {
             if (data.ok) {
-                document.getElementById('topicProgressBar').style.width = data.pct + '%';
-                document.getElementById('topicPctBadge').textContent = `${data.completed}/${data.total} (${data.pct}%)`;
+                scoreModal.hide();
+                window.location.reload();
+            } else {
+                alert(data.error || 'Could not save final score.');
             }
         });
     }
+
+    function startCourse(subjectName) {
+        fetch("{% url 'start_course' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ subject_name: subjectName })
+        })
+        .then(async r => {
+            if (!r.ok) {
+                const text = await r.text();
+                throw new Error(`HTTP ${r.status}: ${text.slice(0, 120)}`);
+            }
+            return r.json();
+        })
+        .then(data => {
+            if (data.ok) {
+                window.location.reload();
+            } else {
+                alert(data.error || 'Could not start course.');
+            }
+        })
+        .catch(err => {
+            console.error('startCourse failed:', err);
+            alert('Start failed: ' + err.message);
+        });
+    }
+
+    function dismissSubject(subjectName) {
+        if (!confirm(`Dismiss "${subjectName}" from your Learning Path?`)) return;
+
+        fetch('/api/dismiss-subject/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ subject_name: subjectName })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) {
+                window.location.reload();
+            }
+        });
+    }
+
+    // Initialize all individual subject progress bars on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.subject-card').forEach(card => updateSubjectProgress(card, false));
+    });
 </script>
 {% endblock %}
