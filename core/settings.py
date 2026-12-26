@@ -14,24 +14,24 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / '.env')
 
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
-        'OPTIONS':{
+        'OPTIONS': {
             'host': 'smtp.gmail.com',
             'port': 587,
             'use_tls': True,
-            'username': 'mafnanabbas@gmail.com',
-            'password': 'rpntgcsxvbpoyvaq',
-        } 
+            'username': os.environ.get('EMAIL_HOST_USER'),
+            'password': os.environ.get('EMAIL_HOST_PASSWORD'),
+        },
     }
 }
-DEFAULT_FROM_EMAIL = 'mafnanabbas@gmail.com'
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / '.env')
+DEFAULT_FROM_EMAIL = os.environ.get('EMAIL_HOST_USER')
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
