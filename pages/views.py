@@ -3,8 +3,11 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from .models import UserProfile
+from .models import UserProfile,UserAcademicRecord, CourseTopic, UserTopicProgress
 from .ml_engine import analyze_student_profile
+from django.http import JsonResponse
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 
 def welcome(request):
@@ -88,16 +91,57 @@ def dashboard(request):
 @login_required(login_url='login')
 def learning_path(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
+
+    # 1. Fetch user's full journey (Past -> Present -> Future)
+    past_records = UserAcademicRecord.objects.filter(user=request.user, status='past')
+    present_records = UserAcademicRecord.objects.filter(user=request.user, status='present')
+
+    # 2. Merge scores from ALL past records into the ML engine for better guessing
+    combined_scores = dict(profile.subject_scores or {})
+    for rec in past_records:
+        if rec.score is not None:
+            combined_scores[rec.subject_or_course] = rec.score
+
     analysis = analyze_student_profile(
         profile.education_level,
-        profile.subject_scores,
+        combined_scores,
         profile.interests,
     )
+
+    # 3. Load topics & completion progress for the top recommended pathway
+    top_rec = analysis.get('top_recommendation')
+    course_topics_grouped = {}
+    overall_topic_pct = 0
+    total_topics = 0
+    completed_topics = 0
+
+    if top_rec and top_rec.get('db_id'):
+        topics = CourseTopic.objects.filter(pathway_id=top_rec['db_id'])
+        done_ids = set(
+            UserTopicProgress.objects.filter(user=request.user, topic__in=topics, is_completed=True)
+            .values_list('topic_id', flat=True)
+        )
+        total_topics = topics.count()
+        completed_topics = len(done_ids)
+        overall_topic_pct = int(round((completed_topics / total_topics) * 100)) if total_topics > 0 else 0
+
+        for t in topics:
+            course_topics_grouped.setdefault(t.subject_name, []).append({
+                'id': t.id,
+                'title': t.topic_title,
+                'is_completed': t.id in done_ids,
+            })
+
     return render(request, 'learning_path.html', {
         'profile': profile,
         'analysis': analysis,
+        'past_records': past_records,
+        'present_records': present_records,
+        'course_topics_grouped': course_topics_grouped,
+        'overall_topic_pct': overall_topic_pct,
+        'total_topics': total_topics,
+        'completed_topics': completed_topics,
     })
-
 
 @login_required(login_url='login')
 def saved_courses(request):
@@ -154,3 +198,41 @@ def profile_settings(request):
         return redirect('dashboard')
 
     return render(request, 'profile_settings.html', {'profile': profile})
+
+@login_required(login_url='login')
+@require_POST
+def add_academic_record(request):
+    stage = request.POST.get('stage', 'Matric')
+    status = request.POST.get('status', 'past')
+    subject = request.POST.get('subject_or_course', '').strip()
+    raw_score = request.POST.get('score', '').strip()
+    score = float(raw_score) if raw_score else None
+
+    if subject:
+        UserAcademicRecord.objects.create(
+            user=request.user,
+            stage=stage,
+            status=status,
+            subject_or_course=subject,
+            score=score,
+        )
+        messages.success(request, f"Added {subject} to your {status} timeline!")
+    return redirect('learning_path')
+
+
+@login_required(login_url='login')
+@require_POST
+def toggle_topic_progress(request, topic_id):
+    topic = CourseTopic.objects.get(id=topic_id)
+    prog, _ = UserTopicProgress.objects.get_or_create(user=request.user, topic=topic)
+    prog.is_completed = not prog.is_completed
+    prog.completed_at = timezone.now() if prog.is_completed else None
+    prog.save()
+
+    # Recalculate progress % for this pathway
+    all_topics = CourseTopic.objects.filter(pathway=topic.pathway)
+    total = all_topics.count()
+    done = UserTopicProgress.objects.filter(user=request.user, topic__in=all_topics, is_completed=True).count()
+    pct = int(round((done / total) * 100)) if total > 0 else 0
+
+    return JsonResponse({'ok': True, 'is_completed': prog.is_completed, 'completed': done, 'total': total, 'pct': pct})

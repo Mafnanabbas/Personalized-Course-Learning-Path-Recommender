@@ -4,6 +4,21 @@
 
 {% block extra_css %}
 <style>
+    .journey-card {
+        background: var(--surface);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-radius: 16px;
+        transition: all 0.25s ease;
+    }
+    .journey-card:hover {
+        background: var(--surface-hover);
+        box-shadow: 0 10px 28px rgba(15, 10, 42, 0.06);
+    }
+    .stage-past { border-top: 4px solid #10b981; }
+    .stage-present { border-top: 4px solid var(--primary); }
+    .stage-future { border-top: 4px solid #06b6d4; }
+
     .path-timeline {
         position: relative;
         padding-left: 2.25rem;
@@ -43,7 +58,7 @@
         background: var(--primary);
     }
     .timeline-dot.locked-dot {
-        border-color: #cbd5e1;
+        border-color: #94a3b8;
         box-shadow: none;
     }
     .roadmap-card {
@@ -54,14 +69,12 @@
         border-radius: 16px;
         transition: all 0.3s;
     }
-    .roadmap-card.locked {
-        border-left-color: #94a3b8;
-        opacity: 0.85;
+    .roadmap-card.alt-card {
+        border-left-color: #06b6d4;
     }
     .roadmap-card:hover {
         background: var(--surface-hover);
         box-shadow: 0 12px 30px rgba(15, 10, 42, 0.06);
-        opacity: 1;
     }
     .filter-pill {
         border-radius: 50px;
@@ -78,6 +91,20 @@
         color: white;
         border-color: var(--primary);
     }
+    .topic-box {
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(99, 102, 241, 0.14);
+        border-radius: 12px;
+        padding: 1rem;
+    }
+    .topic-item label {
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+    .topic-item input:checked + label {
+        text-decoration: line-through;
+        color: #94a3b8;
+    }
     @media (max-width: 767.98px) {
         .path-timeline { padding-left: 0; }
         .path-timeline::before, .timeline-dot { display: none; }
@@ -90,128 +117,200 @@
 <div class="d-flex justify-content-between flex-wrap align-items-center pt-2 pb-3 mb-4 border-bottom page-header animate-in delay-1">
     <div>
         <h1 class="h2 fw-bold mb-1">Personalized Learning Path</h1>
-        <p class="text-muted small mb-0">Target Career: <strong class="text-primary">Data Scientist</strong> · Estimated Total Duration: <strong>13 Weeks</strong></p>
+        <p class="text-muted small mb-0">
+            Current Track: <strong class="text-primary">{{ profile.education_level|default:"FSc" }}</strong>
+            {% if analysis.top_recommendation %}
+                · Top Match: <strong>{{ analysis.top_recommendation.title }}</strong> ({{ analysis.top_recommendation.match_score }}%)
+            {% endif %}
+        </p>
     </div>
     <div class="d-flex gap-2 mt-2 mt-md-0" id="pathFilterGroup">
-        <button class="filter-pill active" onclick="filterSteps('all', this)">All Steps (3)</button>
-        <button class="filter-pill" onclick="filterSteps('active', this)">In Progress (1)</button>
-        <button class="filter-pill" onclick="filterSteps('locked', this)">Upcoming (2)</button>
+        <button class="filter-pill active" onclick="filterSteps('all', this)">All Tracks ({{ analysis.recommendations|length }})</button>
+        <button class="filter-pill" onclick="filterSteps('top', this)">Top Match (1)</button>
+        <button class="filter-pill" onclick="filterSteps('alt', this)">Alternatives</button>
     </div>
 </div>
 
-<!-- Sequential Timeline -->
+<!-- 1. FULL ACADEMIC JOURNEY: PAST -> PRESENT -> FUTURE -->
+<div class="row g-4 mb-4 animate-in delay-2">
+    <!-- PAST -->
+    <div class="col-lg-4">
+        <div class="journey-card stage-past p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <h6 class="fw-bold mb-0"><i class="bi bi-clock-history text-success me-2"></i>Past (Completed)</h6>
+                <span class="badge bg-success-subtle text-success rounded-pill">{{ past_records|length }}</span>
+            </div>
+            <p class="text-muted small mb-3">Completed Matric, FSc &amp; previous subjects</p>
+            <ul class="list-group list-group-flush">
+                {% for rec in past_records %}
+                <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0 py-2">
+                    <div>
+                        <span class="badge bg-light text-dark border me-1" style="font-size:0.7rem;">{{ rec.stage }}</span>
+                        <span class="fw-semibold small">{{ rec.subject_or_course }}</span>
+                    </div>
+                    <span class="badge bg-success-subtle text-success">{{ rec.score|default:"—" }}%</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item bg-transparent text-muted small px-0">No past records added yet. Use the form below to log your history.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- PRESENT -->
+    <div class="col-lg-4">
+        <div class="journey-card stage-present p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <h6 class="fw-bold mb-0"><i class="bi bi-lightning-charge-fill text-primary me-2"></i>Present (Current)</h6>
+                <span class="badge bg-primary-subtle text-primary rounded-pill">{{ present_records|length }}</span>
+            </div>
+            <p class="text-muted small mb-3">Currently studying ({{ profile.education_level|default:"FSc" }})</p>
+            <ul class="list-group list-group-flush">
+                {% for rec in present_records %}
+                <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0 py-2">
+                    <div>
+                        <span class="badge bg-primary-subtle text-primary me-1" style="font-size:0.7rem;">{{ rec.stage }}</span>
+                        <span class="fw-semibold small">{{ rec.subject_or_course }}</span>
+                    </div>
+                    <span class="badge bg-primary text-white">In Progress</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item bg-transparent text-muted small px-0">No active courses added yet. Add your current subjects below.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- FUTURE -->
+    <div class="col-lg-4">
+        <div class="journey-card stage-future p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <h6 class="fw-bold mb-0"><i class="bi bi-stars text-info me-2"></i>Future (AI Predicted)</h6>
+                <span class="badge bg-info-subtle text-info rounded-pill">Top 3</span>
+            </div>
+            <p class="text-muted small mb-3">Next recommended tracks from your history</p>
+            {% for rec in analysis.recommendations|slice:":3" %}
+            <div class="p-2 px-3 mb-2 rounded-3 bg-white border d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="fw-bold small">{{ rec.title }}</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">{{ rec.duration }}</div>
+                </div>
+                <span class="badge bg-info-subtle text-info fw-bold">{{ rec.match_score }}%</span>
+            </div>
+            {% empty %}
+            <p class="text-muted small mb-0">No recommendations available yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- 2. QUICK ADD FORM FOR TIMELINE -->
+<div class="journey-card p-4 mb-5 animate-in delay-2">
+    <h6 class="fw-bold mb-3"><i class="bi bi-plus-circle text-primary me-2"></i>Add Subject / Course to Your Academic Timeline</h6>
+    <form method="POST" action="{% url 'add_academic_record' %}" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Stage</label>
+            <select name="stage" class="form-select form-select-sm">
+                <option value="Matric">Matric</option>
+                <option value="FSc">FSc / Inter</option>
+                <option value="University">University</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Status</label>
+            <select name="status" class="form-select form-select-sm">
+                <option value="past">Past (Completed)</option>
+                <option value="present">Present (Studying)</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Subject / Course Name</label>
+            <input type="text" name="subject_or_course" class="form-control form-control-sm" placeholder="e.g., Mathematics, Physics, OOP" required>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Score (%)</label>
+            <input type="number" name="score" min="0" max="100" step="0.5" class="form-control form-control-sm" placeholder="e.g., 88">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-gradient btn-sm w-100">+ Add to Track</button>
+        </div>
+    </form>
+</div>
+
+<!-- 3. TOPIC-WISE PROGRESS TRACKER -->
+{% if analysis.top_recommendation and course_topics_grouped %}
+<div class="journey-card p-4 mb-5 animate-in delay-2">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h5 class="fw-bold mb-0"><i class="bi bi-check2-square text-primary me-2"></i>Topic-Wise Progress: {{ analysis.top_recommendation.title }}</h5>
+            <small class="text-muted">Check off each topic as you master it — progress is saved live to Supabase</small>
+        </div>
+        <span class="badge rounded-pill px-3 py-2 text-white" id="topicPctBadge" style="background: var(--primary);">
+            {{ completed_topics }}/{{ total_topics }} ({{ overall_topic_pct }}%)
+        </span>
+    </div>
+    <div class="progress progress-modern mb-4" style="height: 10px;">
+        <div class="progress-bar" id="topicProgressBar" style="width: {{ overall_topic_pct }}%;"></div>
+    </div>
+
+    <div class="row g-3">
+        {% for subject, topics in course_topics_grouped.items %}
+        <div class="col-md-6">
+            <div class="topic-box h-100">
+                <h6 class="fw-bold text-primary mb-2">{{ subject }}</h6>
+                {% for t in topics %}
+                <div class="form-check topic-item mb-2">
+                    <input class="form-check-input" type="checkbox" id="topic-{{ t.id }}"
+                           {% if t.is_completed %}checked{% endif %}
+                           onchange="toggleTopic({{ t.id }})">
+                    <label class="form-check-label small" for="topic-{{ t.id }}">{{ t.title }}</label>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- 4. FULL AI-RANKED SEQUENTIAL ROADMAP -->
+<h5 class="fw-bold mb-3"><i class="bi bi-map-fill text-primary me-2"></i>All Ranked Pathways for {{ profile.education_level|default:"FSc" }}</h5>
 <div class="path-timeline animate-in delay-2">
-
-    <!-- Step 1 -->
-    <div class="timeline-node step-item" data-status="active">
-        <div class="timeline-dot active-pulse"></div>
-        <div class="card border-0 mb-4 roadmap-card">
+    {% for rec in analysis.recommendations %}
+    <div class="timeline-node step-item" data-status="{% if rec.step == 1 %}top{% else %}alt{% endif %}">
+        <div class="timeline-dot {% if rec.step == 1 %}active-pulse{% else %}locked-dot{% endif %}"></div>
+        <div class="card border-0 mb-4 roadmap-card {% if rec.step > 1 %}alt-card{% endif %}">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                     <div class="d-flex align-items-center gap-2">
-                        <span class="badge rounded-pill" style="background: var(--primary);">Step 1 · In Progress</span>
-                        <span class="badge rounded-pill" style="background: rgba(16, 185, 129, 0.12); color: #059669;">96% Match</span>
+                        {% if rec.step == 1 %}
+                            <span class="badge rounded-pill" style="background: var(--primary);">Step 1 · Top Recommendation</span>
+                        {% else %}
+                            <span class="badge rounded-pill bg-info-subtle text-info">Step {{ rec.step }} · {{ rec.status }}</span>
+                        {% endif %}
+                        <span class="badge rounded-pill" style="background: rgba(16, 185, 129, 0.12); color: #059669;">{{ rec.match_score }}% Match</span>
                     </div>
-                    <span class="text-muted small fw-semibold"><i class="bi bi-calendar-week me-1"></i> 3 Weeks · Beginner–Intermediate</span>
+                    <span class="text-muted small fw-semibold"><i class="bi bi-calendar-week me-1"></i> {{ rec.duration }} · {{ rec.difficulty }}</span>
                 </div>
 
-                <h4 class="fw-bold mt-2 mb-2">Python for Data Analysis</h4>
-                <p class="text-secondary small mb-3" style="line-height: 1.65;">
-                    Master pandas, NumPy, and exploratory data visualization to bridge your data manipulation gap before transitioning into supervised machine learning.
-                </p>
+                <h4 class="fw-bold mt-2 mb-1">{{ rec.title }}</h4>
+                <p class="text-primary small fw-semibold mb-2">{{ rec.subtitle }}</p>
+                <p class="text-secondary small mb-3" style="line-height: 1.65;">{{ rec.description }}</p>
 
-                <div class="d-flex flex-wrap gap-2 mb-4">
-                    <span class="skill-chip">Pandas</span>
-                    <span class="skill-chip">NumPy</span>
-                    <span class="skill-chip">Matplotlib</span>
-                    <span class="skill-chip">Data Cleaning</span>
-                </div>
-
-                <div class="row align-items-center g-3">
-                    <div class="col-md-8">
-                        <div class="d-flex justify-content-between small mb-1">
-                            <span class="text-muted fw-semibold">6 of 10 Modules Completed</span>
-                            <span class="fw-bold text-primary">60%</span>
-                        </div>
-                        <div class="progress progress-modern">
-                            <div class="progress-bar" style="width: 60%;"></div>
-                        </div>
-                    </div>
-                    <div class="col-md-4 text-md-end">
-                        <button class="btn btn-gradient w-100 w-md-auto" onclick="showToast('Launching Module 7...')">
-                            Continue Step 1 <i class="bi bi-arrow-right ms-1"></i>
-                        </button>
-                    </div>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for subj in rec.subjects_to_opt %}
+                        <span class="skill-chip">{{ subj }}</span>
+                    {% endfor %}
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Step 2 -->
-    <div class="timeline-node step-item" data-status="locked">
-        <div class="timeline-dot locked-dot"></div>
-        <div class="card border-0 mb-4 roadmap-card locked">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge rounded-pill bg-secondary bg-opacity-25 text-dark"><i class="bi bi-lock-fill me-1"></i>Step 2 · Locked</span>
-                        <span class="badge rounded-pill" style="background: rgba(99, 102, 241, 0.12); color: var(--primary);">92% Match</span>
-                    </div>
-                    <span class="text-muted small fw-semibold"><i class="bi bi-calendar-week me-1"></i> 4 Weeks · Intermediate</span>
-                </div>
-
-                <h4 class="fw-bold mt-2 mb-2">Intro to Machine Learning (Scikit-Learn)</h4>
-                <p class="text-secondary small mb-3" style="line-height: 1.65;">
-                    Build regression, classification, and clustering pipelines using Scikit-Learn. Directly addresses your Algorithm Optimization skill gap.
-                </p>
-
-                <div class="d-flex flex-wrap gap-2 mb-3">
-                    <span class="skill-chip">KNN</span>
-                    <span class="skill-chip">Cosine Similarity</span>
-                    <span class="skill-chip">Linear Regression</span>
-                    <span class="skill-chip">Model Evaluation</span>
-                </div>
-
-                <div class="p-2 px-3 rounded-3 d-inline-flex align-items-center gap-2 small" style="background: rgba(100, 116, 139, 0.08); color: var(--text-secondary);">
-                    <i class="bi bi-info-circle-fill text-primary"></i>
-                    <span>Prerequisite: Reach <strong>80% completion</strong> in Step 1 to unlock automatically.</span>
-                </div>
-            </div>
-        </div>
+    {% empty %}
+    <div class="journey-card p-4 text-center text-muted">
+        No pathways found in database. Run <code>python manage.py seed_pathways</code> to populate Supabase.
     </div>
-
-    <!-- Step 3 -->
-    <div class="timeline-node step-item" data-status="locked">
-        <div class="timeline-dot locked-dot"></div>
-        <div class="card border-0 mb-4 roadmap-card locked">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge rounded-pill bg-secondary bg-opacity-25 text-dark"><i class="bi bi-lock-fill me-1"></i>Step 3 · Locked</span>
-                        <span class="badge rounded-pill" style="background: rgba(99, 102, 241, 0.12); color: var(--primary);">89% Match</span>
-                    </div>
-                    <span class="text-muted small fw-semibold"><i class="bi bi-calendar-week me-1"></i> 6 Weeks · Advanced</span>
-                </div>
-
-                <h4 class="fw-bold mt-2 mb-2">Deep Learning &amp; Neural Networks</h4>
-                <p class="text-secondary small mb-3" style="line-height: 1.65;">
-                    Design multi-layer neural architectures, tune hyperparameters, and deploy production-ready AI models for your final capstone portfolio.
-                </p>
-
-                <div class="d-flex flex-wrap gap-2 mb-3">
-                    <span class="skill-chip">Neural Networks</span>
-                    <span class="skill-chip">Backpropagation</span>
-                    <span class="skill-chip">PyTorch</span>
-                </div>
-
-                <div class="p-2 px-3 rounded-3 d-inline-flex align-items-center gap-2 small" style="background: rgba(100, 116, 139, 0.08); color: var(--text-secondary);">
-                    <i class="bi bi-info-circle-fill text-primary"></i>
-                    <span>Prerequisite: Complete <strong>Step 2</strong> to unlock this capstone module.</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    {% endfor %}
 </div>
 {% endblock %}
 
@@ -226,6 +325,22 @@
                 item.style.display = 'block';
             } else {
                 item.style.display = 'none';
+            }
+        });
+    }
+
+    function toggleTopic(topicId) {
+        fetch(`/api/toggle-topic/${topicId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) {
+                document.getElementById('topicProgressBar').style.width = data.pct + '%';
+                document.getElementById('topicPctBadge').textContent = `${data.completed}/${data.total} (${data.pct}%)`;
             }
         });
     }

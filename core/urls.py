@@ -29,6 +29,8 @@ urlpatterns = [
     path('dashboard/learning-path/', views.learning_path, name='learning_path'),
     path('dashboard/saved-courses/', views.saved_courses, name='saved_courses'),
     path('dashboard/settings/', views.profile_settings, name='profile_settings'),
+    path('dashboard/learning-path/add-record/', views.add_academic_record, name='add_academic_record'),
+    path('api/toggle-topic/<int:topic_id>/', views.toggle_topic_progress, name='toggle_topic_progress'),
    path(
     'password-reset/',
     auth_views.PasswordResetView.as_view(
